@@ -1,0 +1,420 @@
+module
+
+public import Mathlib
+public import DictoNesting.Aristotle44
+public import Grp51.R052
+public import Rec078.Pyramids
+
+@[expose] public section
+
+/-!
+# Aristotle's Pyramid: Cleo-Icos, Antonius and golden rhombohedron 1 : 4 : 6, Antonius an antiprism, Tables 1 and 2
+
+**Informal statement.** Exact numbers `a + bφ` (`φ = gold`, the golden ratio) are pairs of integers (`ZP`, `ev`), exact
+vectors triples of them (`ZV`, `evV`); `sol a b` is the solid `{x | ⟪a i, x⟫ ≤ b i for all i}` in ℝ³ (`R3`), and
+`zcorn P` lists the real corners of exact data `P`.
+
+For the icosahedron with corners `(0, ±1, ±φ)` and its cyclic permutations, and one face `v₁ = (0, 1, φ)`,
+`v₂ = (0, −1, φ)`, `v₃ = (φ, 0, 1)`: the Cleo-Icos (`Cleo`) is the cone from the centre over that face, the golden
+rhombohedron (`Rhombo`) is spanned by `v₁, v₂, v₃`, and Antonius (`Antonius`) is the rhombohedron less the Cleo-Icos at
+its two sharp corners, the solid with the six corners `vᵢ` and `vᵢ + vⱼ`; each is given by its exact face planes.
+
+1. `cleo_volume`, `rhombo_volume`, `antonius_volume`: the volumes are `(3 + √5)/6`, `3 + √5` and `2(3 + √5)/3`.
+2. `antonius_eq`, `rhombo_eq`: **Antonius has exactly 4 times the volume of the Cleo-Icos, the golden rhombohedron
+   exactly 6 times** (Corollary 3).
+3. `antonius_antiprism`: **Antonius is a trigonal antiprism** (Corollary 3): its solid is the convex hull of its six
+   listed corners, which are exactly its extreme points; each of its 8 face planes passes through exactly 3 corners
+   and each corner lies on exactly 4 faces; faces 0 and 6 (corners 0, 1, 2 and 3, 4, 5) lie in parallel planes on
+   either side of the centre; the point reflection in the centre permutes the corners; and `R2 / 2` is orthogonal
+   (`R2 R2ᵀ = 4 I`), permutes the corners, keeps each of the two triangles and moves every corner (a three-fold axis).
+4. `FacePyramids.*_baseDihedral`, `FacePyramids.*_sideDihedral` (Table 1): with the apex at the centre `0` and one
+   exact base face, the dihedral angles of the face pyramids of the cube, tetrahedron, octahedron, dodecahedron and
+   icosahedron (the Cleo-Icos) along a base edge are `π/4`, `arccos(1/3)/2`, `(π − arccos(1/3))/2`,
+   `arccos(−1/√5)/2`, `arccos(−√5/3)/2`, and along a side edge `2π/3`, `2π/3`, `π/2`, `2π/3`, `2π/5`; `dihedral P Q R S`
+   is the angle along the line `PQ` between the half-planes through `R` and `S`. `D_face`, `I_face`: the base corners
+   used are equidistant from the centre with equal sides.
+5. Table 2 (volume ratios): `icosa_octet_density`: in DICTO's icosahedral octet the icosahedra (one of edge 1 per
+   octahedron of edge `φ²/√2`, one of edge 1/2 per tetrahedron of that edge, the tetrahedron counted as four face
+   pyramids `Q′`) take `(175 − 75√5)/12` of the octet cell; `dodeca_cube_roofs`, `dogstar_cube_roofs`: the
+   dodecahedron of edge 1 has the volume of the cube of edge `φ` and six of Euclid's roofs, the Dogstar the cube less
+   six roofs; `dodeca_dogstar_density`: one dodecahedron per two cubes takes `(5 + √5)/8`.
+
+Not stated here: the paper's main theorem (which sets of face pyramids fill space), its Lemmas 1 and 2 and
+Corollaries 1 and 2; that the Cleo-Icos and Antonius, or the solids of Table 2, tile space; Antonius's own dihedral
+angles.
+
+**Sources.** DICTO, *Aristotle's Pyramid* (paper #44, Part I of *The Centre Pyramids: from Plato to Kepler*), Zenodo,
+version 4, doi:10.5281/zenodo.23930107 (concept doi:10.5281/zenodo.23529497): Table 1, Corollary 3, Table 2. The claim examined is Aristotle's
+(*On the Heavens* III.8, 306b): among solids only "the pyramid and the cube" fill space. The Cleo-Icos, Antonius,
+the Admiral Caps, the Dogstar and the icosahedral octet are DICTO's, with their names; Euclid's roof is Euclid's
+(*Elements* XIII.17); the dodecahedron–Dogstar tiling is G. W. Hart's (1996). Every definition and statement is copied
+character for character from the Lean library by `scripts/mk_challenge.py` (namespaces renamed); the comment before
+each group names its file. The Lean code was written with Claude (Anthropic).
+-/
+
+namespace AristotlesPyramid
+
+-- from ZPhi.lean
+
+/-- `a + b φ`. -/
+abbrev ZP := ℤ × ℤ
+
+/-- A vector with entries in `ℤ[φ]`. -/
+abbrev ZV := ZP × ZP × ZP
+
+def zpAdd (x y : ZP) : ZP := (x.1 + y.1, x.2 + y.2)
+
+def zpMul (x y : ZP) : ZP := (x.1 * y.1 + x.2 * y.2, x.1 * y.2 + x.2 * y.1 + x.2 * y.2)
+
+def zvSmul (c : ZP) (u : ZV) : ZV := (zpMul c u.1, zpMul c u.2.1, zpMul c u.2.2)
+
+def zvDot (u v : ZV) : ZP := zpAdd (zpAdd (zpMul u.1 v.1) (zpMul u.2.1 v.2.1)) (zpMul u.2.2 v.2.2)
+
+/-- The golden ratio. -/
+noncomputable def gold : ℝ := (1 + Real.sqrt 5) / 2
+
+/-- The real number `a + b φ`. -/
+noncomputable def ev (x : ZP) : ℝ := x.1 + x.2 * gold
+
+/-- The real vector of a `ℤ[φ]` vector. -/
+noncomputable def evV (u : ZV) : Fin 3 → ℝ := ![ev u.1, ev u.2.1, ev u.2.2]
+
+-- from Dehn2R3.lean
+
+/-- Coordinate 3-space. -/
+abbrev R3 := EuclideanSpace ℝ (Fin 3)
+
+-- from Dehn2Poly.lean
+section
+open scoped RealInnerProductSpace
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+
+/-- The solution set of a system of linear inequalities `⟪a i, x⟫ ≤ b i`. -/
+def sol {ι : Type} (a : ι → E) (b : ι → ℝ) : Set E := {x | ∀ i, ⟪a i, x⟫ ≤ b i}
+
+end
+
+-- from DehnBridge.lean
+section
+
+/-- `Fin 3 → ℝ` into Euclidean space. -/
+noncomputable def toR3 : (Fin 3 → ℝ) →ₗ[ℝ] R3 := (WithLp.linearEquiv 2 ℝ (Fin 3 → ℝ)).symm.toLinearMap
+
+variable {m : ℕ}
+
+/-- The data in Euclidean space. -/
+noncomputable def nR (a : Fin m → ZV) : Fin m → R3 := fun i => toR3 (evV (a i))
+noncomputable def bR (b : Fin m → ZP) : Fin m → ℝ := fun i => ev (b i)
+
+end
+
+-- from Growth.lean
+
+/-- The real corners of exact data. -/
+noncomputable def zcorn {n : ℕ} (P : Fin n → ZV) : Fin n → R3 := fun k => toR3 (evV (P k))
+
+end AristotlesPyramid
+
+-- from A44Cleo.lean
+namespace AristotlesPyramid.VolA44Cleo
+
+def sA : Fin 4 → ZV := ![((16, 0), (-16, -16), (0, -16)), ((16, 0), (16, 16), (0, -16)), ((0, -32), (0, 0), (0, 0)), ((-32, 32), (0, 0), (0, 32))]
+def sB : Fin 4 → ZP := ![(32, 32), (32, 32), (32, 32), (32, 32)]
+
+end AristotlesPyramid.VolA44Cleo
+
+-- from A44Rhombo.lean
+namespace AristotlesPyramid.VolA44Rhombo
+
+def sA : Fin 6 → ZV := ![((4, 0), (-4, -4), (0, -4)), ((4, 0), (4, 4), (0, -4)), ((0, 8), (0, 0), (0, 0)), ((0, -8), (0, 0), (0, 0)), ((-4, 0), (-4, -4), (0, 4)), ((-4, 0), (4, 4), (0, 4))]
+def sB : Fin 6 → ZP := ![(8, 8), (8, 8), (8, 8), (8, 8), (8, 8), (8, 8)]
+
+end AristotlesPyramid.VolA44Rhombo
+
+-- from A44Antonius.lean
+namespace AristotlesPyramid.VolA44Antonius
+
+def sA : Fin 8 → ZV := ![((8, -8), (0, 0), (0, -8)), ((0, -8), (0, 0), (0, 0)), ((4, 0), (4, 4), (0, -4)), ((-4, 0), (4, 4), (0, 4)), ((-4, 0), (-4, -4), (0, 4)), ((4, 0), (-4, -4), (0, -4)), ((-8, 8), (0, 0), (0, 8)), ((0, 8), (0, 0), (0, 0))]
+def sB : Fin 8 → ZP := ![(8, 8), (8, 8), (8, 8), (8, 8), (8, 8), (8, 8), (8, 8), (8, 8)]
+def sP : Fin 6 → ZV := ![((0, -1), (2, 0), (-1, 0)), ((0, -1), (-2, 0), (-1, 0)), ((0, 1), (0, 0), (1, -2)), ((0, -1), (0, 0), (-1, 2)), ((0, 1), (-2, 0), (1, 0)), ((0, 1), (2, 0), (1, 0))]
+
+end AristotlesPyramid.VolA44Antonius
+
+-- from Aristotle44.lean
+namespace AristotlesPyramid
+
+open MeasureTheory
+open scoped Pointwise
+
+noncomputable def Cleo : Set R3 := (1 / 4 : ℝ) • sol (nR VolA44Cleo.sA) (bR VolA44Cleo.sB)
+noncomputable def Rhombo : Set R3 := (1 / 2 : ℝ) • sol (nR VolA44Rhombo.sA) (bR VolA44Rhombo.sB)
+noncomputable def Antonius : Set R3 := (1 / 2 : ℝ) • sol (nR VolA44Antonius.sA) (bR VolA44Antonius.sB)
+
+theorem cleo_volume : volume Cleo = ENNReal.ofReal ((3 + √5) / 6) := by
+  exact DictoNesting.Aristotle44.cleo_volume
+
+theorem rhombo_volume : volume Rhombo = ENNReal.ofReal (3 + √5) := by
+  exact DictoNesting.Aristotle44.rhombo_volume
+
+theorem antonius_volume : volume Antonius = ENNReal.ofReal (2 * (3 + √5) / 3) := by
+  exact DictoNesting.Aristotle44.antonius_volume
+
+/-- **Antonius has exactly four times the volume of the Cleo-Icos.** -/
+theorem antonius_eq : volume Antonius = 4 * volume Cleo := by
+  exact DictoNesting.Aristotle44.antonius_eq
+
+/-- **The golden rhombohedron has exactly six times the volume of the Cleo-Icos.** -/
+theorem rhombo_eq : volume Rhombo = 6 * volume Cleo := by
+  exact DictoNesting.Aristotle44.rhombo_eq
+
+end AristotlesPyramid
+
+-- from Mix057.lean
+namespace AristotlesPyramid.Mix057
+
+open MeasureTheory Set
+open scoped RealInnerProductSpace Pointwise
+
+/-- A solid round the origin translated by `t`. -/
+noncomputable def piece {n : ℕ} (t : ZV) (A : Fin n → ZV) (B : Fin n → ZP) : Set R3 :=
+  toR3 (evV t) +ᵥ sol (nR A) (bR B)
+
+namespace PCube
+def sA : Fin 6 → ZV := ![((1, 1), (0, 0), (0, 0)), ((0, 0), (1, 1), (0, 0)), ((0, 0), (0, 0), (1, 1)), ((0, 0), (0, 0), (-1, -1)), ((0, 0), (-1, -1), (0, 0)), ((-1, -1), (0, 0), (0, 0))]
+def sB : Fin 6 → ZP := ![(1, 2), (1, 2), (1, 2), (1, 2), (1, 2), (1, 2)]
+def tr : ZV := ((0, 0), (0, 0), (0, 0))
+/-- The piece in the common frame: the solid translated by `tr`. -/
+noncomputable def S : Set R3 := piece tr sA sB
+end PCube
+
+namespace PRoofxp
+def sA : Fin 5 → ZV := ![((1, 1), (0, 0), (0, 0)), ((-1, -1), (0, 1), (0, 0)), ((-1, 0), (0, 0), (0, 1)), ((-1, 0), (0, 0), (0, -1)), ((-1, -1), (0, -1), (0, 0))]
+def sB : Fin 5 → ZP := ![(0, 1), (1, 0), (2, 0), (2, 0), (1, 0)]
+def tr : ZV := ((1, 0), (0, 0), (0, 0))
+/-- The piece in the common frame: the solid translated by `tr`. -/
+noncomputable def S : Set R3 := piece tr sA sB
+end PRoofxp
+
+namespace PRoofxm
+def sA : Fin 5 → ZV := ![((-1, -1), (0, 0), (0, 0)), ((1, 1), (0, 1), (0, 0)), ((1, 0), (0, 0), (0, 1)), ((1, 0), (0, 0), (0, -1)), ((1, 1), (0, -1), (0, 0))]
+def sB : Fin 5 → ZP := ![(0, 1), (1, 0), (2, 0), (2, 0), (1, 0)]
+def tr : ZV := ((-1, 0), (0, 0), (0, 0))
+/-- The piece in the common frame: the solid translated by `tr`. -/
+noncomputable def S : Set R3 := piece tr sA sB
+end PRoofxm
+
+namespace PRoofyp
+def sA : Fin 5 → ZV := ![((0, 0), (1, 1), (0, 0)), ((0, 1), (-1, 0), (0, 0)), ((0, 0), (-1, -1), (0, 1)), ((0, 0), (-1, -1), (0, -1)), ((0, -1), (-1, 0), (0, 0))]
+def sB : Fin 5 → ZP := ![(0, 1), (2, 0), (1, 0), (1, 0), (2, 0)]
+def tr : ZV := ((0, 0), (1, 0), (0, 0))
+/-- The piece in the common frame: the solid translated by `tr`. -/
+noncomputable def S : Set R3 := piece tr sA sB
+end PRoofyp
+
+namespace PRoofym
+def sA : Fin 5 → ZV := ![((0, 0), (-1, -1), (0, 0)), ((0, 1), (1, 0), (0, 0)), ((0, 0), (1, 1), (0, 1)), ((0, 0), (1, 1), (0, -1)), ((0, -1), (1, 0), (0, 0))]
+def sB : Fin 5 → ZP := ![(0, 1), (2, 0), (1, 0), (1, 0), (2, 0)]
+def tr : ZV := ((0, 0), (-1, 0), (0, 0))
+/-- The piece in the common frame: the solid translated by `tr`. -/
+noncomputable def S : Set R3 := piece tr sA sB
+end PRoofym
+
+namespace PRoofzp
+def sA : Fin 5 → ZV := ![((0, 0), (0, 0), (1, 1)), ((0, 1), (0, 0), (-1, -1)), ((0, 0), (0, 1), (-1, 0)), ((0, 0), (0, -1), (-1, 0)), ((0, -1), (0, 0), (-1, -1))]
+def sB : Fin 5 → ZP := ![(0, 1), (1, 0), (2, 0), (2, 0), (1, 0)]
+def tr : ZV := ((0, 0), (0, 0), (1, 0))
+/-- The piece in the common frame: the solid translated by `tr`. -/
+noncomputable def S : Set R3 := piece tr sA sB
+end PRoofzp
+
+namespace PRoofzm
+def sA : Fin 5 → ZV := ![((0, 0), (0, 0), (-1, -1)), ((0, 1), (0, 0), (1, 1)), ((0, 0), (0, 1), (1, 0)), ((0, 0), (0, -1), (1, 0)), ((0, -1), (0, 0), (1, 1))]
+def sB : Fin 5 → ZP := ![(0, 1), (1, 0), (2, 0), (2, 0), (1, 0)]
+def tr : ZV := ((0, 0), (0, 0), (-1, 0))
+/-- The piece in the common frame: the solid translated by `tr`. -/
+noncomputable def S : Set R3 := piece tr sA sB
+end PRoofzm
+
+namespace PDod
+def sA : Fin 12 → ZV := ![((0, 1), (1, 0), (0, 0)), ((0, 1), (0, 0), (1, 1)), ((0, 0), (0, 1), (1, 0)), ((0, 1), (0, 0), (-1, -1)), ((0, 0), (1, 1), (0, -1)), ((1, 1), (0, -1), (0, 0)), ((0, 0), (-1, -1), (0, 1)), ((0, 0), (-1, -1), (0, -1)), ((-1, -1), (0, 1), (0, 0)), ((0, -1), (0, 0), (1, 1)), ((0, -1), (0, 0), (-1, -1)), ((-1, -1), (0, -1), (0, 0))]
+def sB : Fin 12 → ZP := ![(1, 2), (2, 3), (1, 2), (2, 3), (2, 3), (2, 3), (2, 3), (2, 3), (2, 3), (2, 3), (2, 3), (2, 3)]
+def tr : ZV := ((0, 0), (0, 0), (0, 0))
+/-- The piece in the common frame: the solid translated by `tr`. -/
+noncomputable def S : Set R3 := piece tr sA sB
+end PDod
+
+namespace POcta
+def sA : Fin 8 → ZV := ![((2, 3), (2, 3), (2, 3)), ((2, 3), (2, 3), (-2, -3)), ((2, 3), (-2, -3), (2, 3)), ((2, 3), (-2, -3), (-2, -3)), ((-2, -3), (2, 3), (2, 3)), ((-2, -3), (2, 3), (-2, -3)), ((-2, -3), (-2, -3), (2, 3)), ((-2, -3), (-2, -3), (-2, -3))]
+def sB : Fin 8 → ZP := ![(5, 8), (5, 8), (5, 8), (5, 8), (5, 8), (5, 8), (5, 8), (5, 8)]
+def tr : ZV := ((0, 0), (0, 0), (0, 0))
+/-- The piece in the common frame: the solid translated by `tr`. -/
+noncomputable def S : Set R3 := piece tr sA sB
+end POcta
+
+namespace PIco
+def sA : Fin 20 → ZV := ![((1, 0), (1, 0), (1, 0)), ((0, 0), (0, 1), (-1, 1)), ((-1, 1), (0, 0), (0, 1)), ((1, -1), (0, 0), (0, 1)), ((-1, 0), (1, 0), (1, 0)), ((0, 1), (-1, 1), (0, 0)), ((0, 0), (0, 1), (1, -1)), ((1, 0), (1, 0), (-1, 0)), ((1, 0), (-1, 0), (1, 0)), ((0, 1), (1, -1), (0, 0)), ((-1, 0), (1, 0), (-1, 0)), ((-1, 1), (0, 0), (0, -1)), ((1, -1), (0, 0), (0, -1)), ((0, 0), (0, -1), (-1, 1)), ((1, 0), (-1, 0), (-1, 0)), ((0, 0), (0, -1), (1, -1)), ((-1, 0), (-1, 0), (1, 0)), ((0, -1), (-1, 1), (0, 0)), ((0, -1), (1, -1), (0, 0)), ((-1, 0), (-1, 0), (-1, 0))]
+def sB : Fin 20 → ZP := ![(1, 1), (1, 1), (1, 1), (1, 1), (1, 1), (1, 1), (1, 1), (1, 1), (1, 1), (1, 1), (1, 1), (1, 1), (1, 1), (1, 1), (1, 1), (1, 1), (1, 1), (1, 1), (1, 1), (1, 1)]
+def tr : ZV := ((0, 0), (0, 0), (0, 0))
+/-- The piece in the common frame: the solid translated by `tr`. -/
+noncomputable def S : Set R3 := piece tr sA sB
+end PIco
+
+namespace PQ
+def sA : Fin 4 → ZV := ![((1, 0), (1, 0), (0, 0)), ((1, 0), (0, 0), (1, 0)), ((0, 0), (1, 0), (1, 0)), ((-1, 0), (-1, 0), (-1, 0))]
+def sB : Fin 4 → ZP := ![(2, 0), (2, 0), (2, 0), (1, 0)]
+def tr : ZV := ((-1, 0), (-1, 0), (-1, 0))
+/-- The piece in the common frame: the solid translated by `tr`. -/
+noncomputable def S : Set R3 := piece tr sA sB
+end PQ
+
+/-- The cube of edge `φ`: corners `(±φ/2, ±φ/2, ±φ/2)`. -/
+noncomputable def cubeφ : Set R3 := (1 / 2 : ℝ) • PCube.S
+/-- Euclid's roof on the top face of `cubeφ`, pointing in: the face and the ridge `(0, ±1/2, (φ − 1)/2)`. -/
+noncomputable def roof : Set R3 := (1 / 2 : ℝ) • PRoofzp.S
+/-- The six roofs pointing in, one on each face of the cube (Euclid's orientation, as in the dodecahedron). -/
+noncomputable def roofs : Fin 6 → Set R3 := ![PRoofxp.S, PRoofxm.S, PRoofyp.S, PRoofym.S, PRoofzp.S, PRoofzm.S]
+/-- `S`, the Dogstar: the cube of edge `φ` minus its six roofs pointing in. -/
+noncomputable def dogstar : Set R3 := (1 / 2 : ℝ) • (PCube.S \ ⋃ i, roofs i)
+/-- The dodecahedron of edge 1: `(±φ/2)³` and the cyclic `(0, ±1/2, ±φ²/2)`. -/
+noncomputable def dodeca : Set R3 := (1 / 2 : ℝ) • PDod.S
+/-- The icosahedron of edge 1: the cyclic `½(0, ±1, ±φ)`. -/
+noncomputable def icosa : Set R3 := (1 / 2 : ℝ) • PIco.S
+/-- The octahedron `|x| + |y| + |z| ≤ φ²/2` of edge `L = φ²/√2`. -/
+noncomputable def octaL : Set R3 := (1 / 2 : ℝ) • POcta.S
+/-- `Q′`, the face pyramid of the tetrahedron of edge `L = φ²/√2`. -/
+noncomputable def pieceQ' : Set R3 := (gold ^ 2 / 16) • PQ.S
+
+end AristotlesPyramid.Mix057
+
+-- from R052.lean
+namespace AristotlesPyramid
+
+open Set MeasureTheory
+open scoped Pointwise
+
+def antNeg : Fin 6 → Fin 6 := ![4, 5, 3, 2, 0, 1]
+def antRot : Fin 6 → Fin 6 := ![2, 0, 1, 5, 3, 4]
+/-- Twice the three-fold rotation of Antonius (rows). -/
+def R2 : Fin 3 → ZV := ![((1, -1), (0, 1), (1, 0)), ((0, -1), (-1, 0), (-1, 1)), ((1, 0), (1, -1), (0, 1))]
+def R2app (p : ZV) : ZV := (zvDot (R2 0) p, zvDot (R2 1) p, zvDot (R2 2) p)
+
+open AristotlesPyramid.VolA44Antonius in
+/-- **Antonius is a trigonal antiprism** (in the frame of `VolA44Antonius`; `Antonius = (1/2) • sol (nR sA) (bR sB)`). -/
+theorem antonius_antiprism :
+    sol (nR sA) (bR sB) = convexHull ℝ (range (zcorn sP)) ∧
+    (sol (nR sA) (bR sB)).extremePoints ℝ = range (zcorn sP) ∧
+    (∀ j : Fin 8, ((List.finRange 6).filter fun k => decide (zvDot (sA j) (sP k) = sB j)).length = 3) ∧
+    (∀ k : Fin 6, ((List.finRange 8).filter fun j => decide (zvDot (sA j) (sP k) = sB j)).length = 4) ∧
+    (∀ k : Fin 6, (decide (zvDot (sA 0) (sP k) = sB 0) = decide (k.val < 3)) ∧
+      (decide (zvDot (sA 6) (sP k) = sB 6) = decide (3 ≤ k.val))) ∧
+    sA 6 = zvSmul (-1, 0) (sA 0) ∧ sB 6 = sB 0 ∧
+    (∀ k, sP (antNeg k) = zvSmul (-1, 0) (sP k)) ∧
+    (∀ i j : Fin 3, zvDot (R2 i) (R2 j) = if i = j then (4, 0) else (0, 0)) ∧
+    (∀ k, R2app (sP k) = zvSmul (2, 0) (sP (antRot k))) ∧
+    (∀ k : Fin 6, (k.val < 3 ↔ (antRot k).val < 3) ∧ antRot k ≠ k) := by
+  exact Grp51.R052.antonius_antiprism
+
+/-- **The icosahedral octet** (DICTO's F21): per octet cell (one octahedron of edge `L = φ²/√2`, two tetrahedra of edge `L`,
+each tetrahedron four face pyramids `Q′`) the icosahedra (one of edge 1, two of edge `1/2`) take `(175 − 75√5)/12`. -/
+theorem icosa_octet_density :
+    (volume Mix057.icosa).toReal * (1 + 2 * (1 / 2) ^ 3) /
+      ((volume Mix057.octaL).toReal + 2 * (4 * (volume Mix057.pieceQ').toReal)) = (175 - 75 * Real.sqrt 5) / 12 := by
+  exact Grp51.R052.icosa_octet_density
+
+/-- The dodecahedron of edge 1 has the volume of the cube of edge `φ` and six of Euclid's roofs. -/
+theorem dodeca_cube_roofs : (volume Mix057.dodeca).toReal = (volume Mix057.cubeφ).toReal + 6 * (volume Mix057.roof).toReal := by
+  exact Grp51.R052.dodeca_cube_roofs
+
+/-- The Dogstar has the volume of the cube of edge `φ` less six roofs. -/
+theorem dogstar_cube_roofs : (volume Mix057.dogstar).toReal = (volume Mix057.cubeφ).toReal - 6 * (volume Mix057.roof).toReal := by
+  exact Grp51.R052.dogstar_cube_roofs
+
+/-- **Dodecahedra on alternate cubes take `(5 + √5)/8` of space** (one dodecahedron of edge 1 per two cubes of edge `φ`). -/
+theorem dodeca_dogstar_density : (volume Mix057.dodeca).toReal / (2 * (volume Mix057.cubeφ).toReal) = (5 + Real.sqrt 5) / 8 := by
+  exact Grp51.R052.dodeca_dogstar_density
+
+end AristotlesPyramid
+
+-- from Pyramids.lean
+namespace AristotlesPyramid.FacePyramids
+
+open Real
+
+/-- Points and vectors of space. -/
+abbrev V3 := Fin 3 → ℝ
+
+/-- The dot product. -/
+def dot (u w : V3) : ℝ := u 0 * w 0 + u 1 * w 1 + u 2 * w 2
+
+/-- The part of `V − P` perpendicular to `Q − P`, times `|Q − P|²`. -/
+def perp (P Q V : V3) : V3 := fun i =>
+  dot (Q - P) (Q - P) * (V i - P i) - dot (V - P) (Q - P) * (Q i - P i)
+
+/-- The angle between two vectors. -/
+noncomputable def ang (u w : V3) : ℝ := arccos (dot u w / (√(dot u u) * √(dot w w)))
+
+/-- The dihedral angle along the line `PQ` between the half-planes through `R` and through `S`. -/
+noncomputable def dihedral (P Q R S : V3) : ℝ := ang (perp P Q R) (perp P Q S)
+
+/-- The squared distance. -/
+def d2 (P Q : V3) : ℝ := dot (P - Q) (P - Q)
+
+def cP : V3 := ![1, 1, 1]
+def cQ : V3 := ![-1, 1, 1]
+def cQ' : V3 := ![1, -1, 1]
+def tP : V3 := ![1, -1, -1]
+def tQ : V3 := ![-1, 1, -1]
+def tQ' : V3 := ![-1, -1, 1]
+def oP : V3 := ![1, 0, 0]
+def oQ : V3 := ![0, 1, 0]
+def oQ' : V3 := ![0, 0, 1]
+noncomputable def dP : V3 := ![2, 2, 2]
+noncomputable def dQ : V3 := ![√5 - 1, √5 + 1, 0]
+noncomputable def dQ' : V3 := ![0, √5 - 1, √5 + 1]
+noncomputable def dR : V3 := ![1 - √5, √5 + 1, 0]
+noncomputable def iP : V3 := ![0, 2, 1 + √5]
+noncomputable def iQ : V3 := ![0, -2, 1 + √5]
+noncomputable def iQ' : V3 := ![1 + √5, 0, 2]
+
+theorem C_baseDihedral : dihedral cP cQ cQ' 0 = π / 4 := by
+  exact Rec078.C_baseDihedral
+
+theorem C_sideDihedral : dihedral 0 cP cQ cQ' = 2 * π / 3 := by
+  exact Rec078.C_sideDihedral
+
+theorem T_baseDihedral : dihedral tP tQ tQ' 0 = arccos (1 / 3) / 2 := by
+  exact Rec078.T_baseDihedral
+
+theorem T_sideDihedral : dihedral 0 tP tQ tQ' = 2 * π / 3 := by
+  exact Rec078.T_sideDihedral
+
+theorem O_baseDihedral : dihedral oP oQ oQ' 0 = (π - arccos (1 / 3)) / 2 := by
+  exact Rec078.O_baseDihedral
+
+theorem O_sideDihedral : dihedral 0 oP oQ oQ' = π / 2 := by
+  exact Rec078.O_sideDihedral
+
+/-- the five corners of the pentagon are corners of the dodecahedron's face: all at the same distance from the centre,
+and the four consecutive sides used here are equal (edge `2/φ`, doubled: squared `24 − 8√5`) -/
+theorem D_face : dot dP dP = 12 ∧ dot dQ dQ = 12 ∧ dot dQ' dQ' = 12 ∧ dot dR dR = 12 ∧
+    d2 dP dQ = 24 - 8 * √5 ∧ d2 dP dQ' = 24 - 8 * √5 ∧ d2 dQ dR = 24 - 8 * √5 := by
+  exact Rec078.D_face
+
+theorem D_baseDihedral : dihedral dP dQ dR 0 = arccos (-1 / √5) / 2 := by
+  exact Rec078.D_baseDihedral
+
+theorem D_sideDihedral : dihedral 0 dP dQ dQ' = 2 * π / 3 := by
+  exact Rec078.D_sideDihedral
+
+theorem I_face : d2 iP iQ = 16 ∧ d2 iP iQ' = 16 ∧ d2 iQ iQ' = 16 ∧
+    dot iP iP = 10 + 2 * √5 ∧ dot iQ iQ = 10 + 2 * √5 ∧ dot iQ' iQ' = 10 + 2 * √5 := by
+  exact Rec078.I_face
+
+theorem I_baseDihedral : dihedral iP iQ iQ' 0 = arccos (-√5 / 3) / 2 := by
+  exact Rec078.I_baseDihedral
+
+theorem I_sideDihedral : dihedral 0 iP iQ iQ' = 2 * π / 5 := by
+  exact Rec078.I_sideDihedral
+
+end AristotlesPyramid.FacePyramids

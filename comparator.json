@@ -1,0 +1,35 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "AristotlesPyramid.cleo_volume",
+    "AristotlesPyramid.rhombo_volume",
+    "AristotlesPyramid.antonius_volume",
+    "AristotlesPyramid.antonius_eq",
+    "AristotlesPyramid.rhombo_eq",
+    "AristotlesPyramid.antonius_antiprism",
+    "AristotlesPyramid.icosa_octet_density",
+    "AristotlesPyramid.dodeca_cube_roofs",
+    "AristotlesPyramid.dogstar_cube_roofs",
+    "AristotlesPyramid.dodeca_dogstar_density",
+    "AristotlesPyramid.FacePyramids.C_baseDihedral",
+    "AristotlesPyramid.FacePyramids.C_sideDihedral",
+    "AristotlesPyramid.FacePyramids.T_baseDihedral",
+    "AristotlesPyramid.FacePyramids.T_sideDihedral",
+    "AristotlesPyramid.FacePyramids.O_baseDihedral",
+    "AristotlesPyramid.FacePyramids.O_sideDihedral",
+    "AristotlesPyramid.FacePyramids.D_face",
+    "AristotlesPyramid.FacePyramids.D_baseDihedral",
+    "AristotlesPyramid.FacePyramids.D_sideDihedral",
+    "AristotlesPyramid.FacePyramids.I_face",
+    "AristotlesPyramid.FacePyramids.I_baseDihedral",
+    "AristotlesPyramid.FacePyramids.I_sideDihedral"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}
