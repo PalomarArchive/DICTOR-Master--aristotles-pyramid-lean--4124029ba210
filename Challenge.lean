@@ -14,9 +14,14 @@ vectors triples of them (`ZV`, `evV`); `sol a b` is the solid `{x | ⟪a i, x⟫
 For the icosahedron with corners `(0, ±1, ±φ)` and its cyclic permutations, and one face `v₁ = (0, 1, φ)`,
 `v₂ = (0, −1, φ)`, `v₃ = (φ, 0, 1)`: the Cleo-Icos (`Cleo`) is the cone from the centre over that face, the golden
 rhombohedron (`Rhombo`) is spanned by `v₁, v₂, v₃`, and Antonius (`Antonius`) is the rhombohedron less the Cleo-Icos at
-its two sharp corners, the solid with the six corners `vᵢ` and `vᵢ + vⱼ`; each is given by its exact face planes.
+its two sharp corners, the solid with the six corners `vᵢ` and `vᵢ + vⱼ`; each is given by its exact face planes, each
+translated to its centroid and scaled (`Cleo` is `1/4`, `Rhombo` and `Antonius` `1/2` of an integer frame). `Cleo`
+(Corollary 3) and the icosahedron pyramid `pyrISet` of the main theorem (item 7, another face, at edge 4) are separate
+placements of the Cleo-Icos, and no Lean statement relates them; item 12 places `Cleo`, `Rhombo` and `Antonius` in one
+frame.
 
-1. `cleo_volume`, `rhombo_volume`, `antonius_volume`: the volumes are `(3 + √5)/6`, `3 + √5` and `2(3 + √5)/3`.
+1. `cleo_volume`, `rhombo_volume`, `antonius_volume`: the volumes are `(3 + √5)/6`, `3 + √5` and `2(3 + √5)/3`
+   (auxiliary, for the icosahedron of edge 2; not stated in the paper; the ratios 4 and 6 of Corollary 3 follow).
 2. `antonius_eq`, `rhombo_eq`: **Antonius has exactly 4 times the volume of the Cleo-Icos, the golden rhombohedron
    exactly 6 times** (Corollary 3).
 3. `antonius_antiprism`: **Antonius is a trigonal antiprism** (Corollary 3): its solid is the convex hull of its six
@@ -63,14 +68,26 @@ its two sharp corners, the solid with the six corners `vᵢ` and `vᵢ + vⱼ`; 
    only if `U` is `{C}`, `{T, O}` or `{C, T, O}`. **Corollary 1** `corollary1_alone_iff`, `corollary1_pairs_iff`: a
    face pyramid fills space alone if and only if it is the cube's; two different ones fill space together if and only
    if they are the tetrahedron's and the octahedron's.
+12. Corollary 3 in one frame. `icoV1`, `icoV2`, `icoV3` are `v₁, v₂, v₃`; `rhomboAt0`, `cleoAt0`, `antoniusMid` and
+   `cleoFar` are `Rhombo`, `Cleo`, `Antonius` and the point reflection `-Cleo` translated along `v₁ + v₂ + v₃`
+   (`rhomboDiag`), the rhombohedron's sharp corner at the centre `0`. `rhombo_coords`: `⟪cutN, a v₁ + b v₂ + c v₃⟫ =
+   a + b + c`, and `rhomboAt0` is the set of the points `a v₁ + b v₂ + c v₃` with `0 ≤ a, b, c ≤ 1`. `rhombo_split`:
+   **the planes `x + y + z = 1` and `2` (coordinates along `v₁, v₂, v₃`) cut the golden rhombohedron into a Cleo-Icos
+   at each sharp corner and Antonius in the middle**: `cleoAt0`, `antoniusMid`, `cleoFar` are its parts with
+   `x + y + z ≤ 1`, `1 ≤ x + y + z ≤ 2` and `2 ≤ x + y + z`, their union is the rhombohedron and their interiors are
+   pairwise disjoint. `FacePyramids.I_goldenAngle`: the lines from the centre to the corners `iP`, `iQ`, `iQ'` of a
+   face (`2v₁, 2v₂, 2v₃`) meet pairwise at `arccos(1/√5)`, the angle of the golden rhombus.
 
-Not stated here: Corollary 2 (equal numbers), that the Cleo-Icos and Antonius, or the solids of Table 2, tile space.
+Not stated here: Corollary 2 (equal numbers), that the Cleo-Icos and Antonius, or the solids of Table 2, tile space;
+Table 2's "icosahedron + 6 edge roofs (Admiral Caps) is the regular octahedron"; the edge counts of Table 1 and of
+Corollary 3 (Antonius's 6 triangle edges and 6 zigzag edges) and which of Antonius's two angles lies on which edges.
 
 **Sources.** DICTO, *Aristotle's Pyramid* (paper #44, Part I of *The Centre Pyramids: from Plato to Kepler*), Zenodo,
 version 4, doi:10.5281/zenodo.23930107 (concept doi:10.5281/zenodo.23529497): main theorem, Lemmas 1 and 2,
 Table 1, Corollaries 1 and 3, Table 2. The claim examined is Aristotle's
-(*On the Heavens* III.8, 306b): among solids only "the pyramid and the cube" fill space. The Cleo-Icos, Antonius,
-the Admiral Caps, the Dogstar and the icosahedral octet are DICTO's, with their names; Euclid's roof is Euclid's
+(*On the Heavens* III.8, 306b): among solids only "the pyramid and the cube" fill space. The names Cleo-Icos, Antonius
+and Admiral Caps are DICTO's; Antonius, the Admiral Caps and the icosahedral octet are DICTO's; the Cleo-Icos solid is
+classical (credited in #20); the Dogstar is Hart's solid (1996, stellation 8). Euclid's roof is Euclid's
 (*Elements* XIII.17); the dodecahedron–Dogstar tiling is G. W. Hart's (1996). Every definition and statement is copied
 character for character from the Lean library by `scripts/mk_challenge.py` (namespaces renamed, the qualifier
 `DehnCanon.Library.` dropped); the comment before each group names its file. The tiling, angle and similar-copy
@@ -423,8 +440,8 @@ theorem O_baseDihedral : dihedral oP oQ oQ' 0 = (π - arccos (1 / 3)) / 2 := by
 theorem O_sideDihedral : dihedral 0 oP oQ oQ' = π / 2 := by
   sorry
 
-/-- the five corners of the pentagon are corners of the dodecahedron's face: all at the same distance from the centre,
-and the four consecutive sides used here are equal (edge `2/φ`, doubled: squared `24 − 8√5`) -/
+/-- four corners of the pentagon of the dodecahedron's face: all at the same distance from the centre, and the three
+consecutive sides dQ′–dP–dQ–dR are equal (edge `2/φ`, doubled: squared `24 − 8√5`) -/
 theorem D_face : dot dP dP = 12 ∧ dot dQ dQ = 12 ∧ dot dQ' dQ' = 12 ∧ dot dR dR = 12 ∧
     d2 dP dQ = 24 - 8 * √5 ∧ d2 dP dQ' = 24 - 8 * √5 ∧ d2 dQ dR = 24 - 8 * √5 := by
   sorry
@@ -443,6 +460,13 @@ theorem I_baseDihedral : dihedral iP iQ iQ' 0 = arccos (-√5 / 3) / 2 := by
   sorry
 
 theorem I_sideDihedral : dihedral 0 iP iQ iQ' = 2 * π / 5 := by
+  sorry
+
+-- from RhomboSplit.lean
+/-- **The golden rhombus angle** (Corollary 3): the lines from the icosahedron's centre to the three corners of a
+face meet pairwise at `arccos (1/√5)`. -/
+theorem I_goldenAngle : ang iP iQ = arccos (1 / √5) ∧ ang iP iQ' = arccos (1 / √5) ∧
+    ang iQ iQ' = arccos (1 / √5) := by
   sorry
 
 end AristotlesPyramid.FacePyramids
@@ -628,8 +652,8 @@ theorem pyrI_angles (θ : ℝ) : EdgeAngle pyrISet θ ↔ θ = Real.arccos (-√
   sorry
 
 -- from Main.lean
-/-- **Antonius's dihedral angles** (Corollary 3): `π − θ_I/2` along its triangle edges, with
-`θ_I = arccos (−√5/3)`, and `3π/5` (108°) along its zigzag edges. -/
+/-- **Antonius's dihedral angles** (Corollary 3): the angles occurring are exactly `π − θ_I/2`, with
+`θ_I = arccos (−√5/3)`, and `3π/5` (108°); which edges carry which is not stated. -/
 theorem antonius_angles (θ : ℝ) :
     EdgeAngle Antonius θ ↔ θ = Real.pi - Real.arccos (-√5 / 3) / 2 ∨ θ = 3 * Real.pi / 5 := by
   sorry
@@ -712,6 +736,51 @@ theorem corollary1_alone_iff (k : Fin 5) : FillsSpace {k} ↔ k = 0 := by
 tetrahedron's and the octahedron's. -/
 theorem corollary1_pairs_iff (k l : Fin 5) (hkl : k ≠ l) :
     FillsSpace {k, l} ↔ ({k, l} : Finset (Fin 5)) = {1, 2} := by
+  sorry
+
+-- from RhomboSplit.lean
+
+/-- The corner `v₁ = (0, 1, φ)` of a face of the icosahedron of edge 2. -/
+noncomputable def icoV1 : R3 := !₂[0, 1, gold]
+/-- The corner `v₂ = (0, −1, φ)`. -/
+noncomputable def icoV2 : R3 := !₂[0, -1, gold]
+/-- The corner `v₃ = (φ, 0, 1)`. -/
+noncomputable def icoV3 : R3 := !₂[gold, 0, 1]
+/-- The long diagonal `v₁ + v₂ + v₃` of the golden rhombohedron. -/
+noncomputable def rhomboDiag : R3 := icoV1 + icoV2 + icoV3
+/-- The normal of the cutting planes: `⟪cutN, a v₁ + b v₂ + c v₃⟫ = a + b + c` (`rhombo_coords`). -/
+noncomputable def cutN : R3 := !₂[2 * gold - 3, 0, gold - 1]
+/-- The golden rhombohedron with its sharp corner at the icosahedron's centre: `Rhombo` translated by `½(v₁ + v₂ + v₃)`. -/
+noncomputable def rhomboAt0 : Set R3 := ((1 / 2 : ℝ) • rhomboDiag) +ᵥ Rhombo
+/-- The Cleo-Icos at the sharp corner `0`: `Cleo` translated by `¼(v₁ + v₂ + v₃)`. -/
+noncomputable def cleoAt0 : Set R3 := ((1 / 4 : ℝ) • rhomboDiag) +ᵥ Cleo
+/-- Antonius in the middle: `Antonius` translated by `½(v₁ + v₂ + v₃)`. -/
+noncomputable def antoniusMid : Set R3 := ((1 / 2 : ℝ) • rhomboDiag) +ᵥ Antonius
+/-- The Cleo-Icos at the far sharp corner `v₁ + v₂ + v₃`: `Cleo` reflected in the centre and translated by
+`¾(v₁ + v₂ + v₃)`. -/
+noncomputable def cleoFar : Set R3 := ((3 / 4 : ℝ) • rhomboDiag) +ᵥ -Cleo
+
+/-- **Coordinates along `v₁, v₂, v₃`.** `⟪cutN, x⟫` is `x + y + z` in coordinates along the three lines from the
+centre to the corners `v₁, v₂, v₃` of a face, and the placed golden rhombohedron is the set of points with all three
+coordinates in `[0, 1]`. -/
+theorem rhombo_coords :
+    (∀ a b c : ℝ, ⟪cutN, a • icoV1 + b • icoV2 + c • icoV3⟫ = a + b + c) ∧
+    rhomboAt0 = {x | ∃ a b c : ℝ, 0 ≤ a ∧ a ≤ 1 ∧ 0 ≤ b ∧ b ≤ 1 ∧ 0 ≤ c ∧ c ≤ 1 ∧
+      x = a • icoV1 + b • icoV2 + c • icoV3} := by
+  sorry
+
+/-- **Corollary 3: the cut of the golden rhombohedron.** The planes `x + y + z = 1` and `x + y + z = 2` (in coordinates
+along `v₁, v₂, v₃`, `rhombo_coords`) cut the golden rhombohedron `rhomboAt0` into the Cleo-Icos `cleoAt0` at the sharp
+corner `0`, Antonius `antoniusMid` in the middle and the Cleo-Icos `cleoFar` at the far sharp corner (each a translate,
+the last of the point reflection, of `Cleo` and `Antonius`); the three pieces make up the rhombohedron, with pairwise
+disjoint interiors. -/
+theorem rhombo_split :
+    cleoAt0 = rhomboAt0 ∩ {x | ⟪cutN, x⟫ ≤ 1} ∧
+    antoniusMid = rhomboAt0 ∩ {x | 1 ≤ ⟪cutN, x⟫ ∧ ⟪cutN, x⟫ ≤ 2} ∧
+    cleoFar = rhomboAt0 ∩ {x | 2 ≤ ⟪cutN, x⟫} ∧
+    rhomboAt0 = cleoAt0 ∪ antoniusMid ∪ cleoFar ∧
+    Disjoint (interior cleoAt0) (interior antoniusMid) ∧ Disjoint (interior antoniusMid) (interior cleoFar) ∧
+    Disjoint (interior cleoAt0) (interior cleoFar) := by
   sorry
 
 end AristotlesPyramid

@@ -191,8 +191,8 @@ noncomputable def dQ : V3 := ![√5 - 1, √5 + 1, 0]
 noncomputable def dQ' : V3 := ![0, √5 - 1, √5 + 1]
 noncomputable def dR : V3 := ![1 - √5, √5 + 1, 0]
 
-/-- the five corners of the pentagon are corners of the dodecahedron's face: all at the same distance from the centre,
-and the four consecutive sides used here are equal (edge `2/φ`, doubled: squared `24 − 8√5`) -/
+/-- four corners of the pentagon of the dodecahedron's face: all at the same distance from the centre, and the three
+consecutive sides dQ′–dP–dQ–dR are equal (edge `2/φ`, doubled: squared `24 − 8√5`) -/
 theorem D_face : dot dP dP = 12 ∧ dot dQ dQ = 12 ∧ dot dQ' dQ' = 12 ∧ dot dR dR = 12 ∧
     d2 dP dQ = 24 - 8 * √5 ∧ d2 dP dQ' = 24 - 8 * √5 ∧ d2 dQ dR = 24 - 8 * √5 := by
   have h := s5_sq

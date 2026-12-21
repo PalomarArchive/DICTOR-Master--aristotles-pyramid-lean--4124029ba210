@@ -62,6 +62,9 @@ A44, MIX, R052, PYR = ("DictoNesting/Aristotle44.lean", "DictoNesting/Vol/Mix057
 LOCAL, LEM2, PIECES_F, WEIGHTS, ANGLES, MAIN = ("DehnCanon/Dehn2Local.lean", "Packets/Lemma2.lean", "Packets/Pieces.lean",
                                             "FacePyr/Weights.lean", "FacePyr/Angles.lean", "FacePyr/Main.lean")
 FILL = "FacePyr/Fill.lean"
+RSPLIT = "FacePyr/RhomboSplit.lean"
+RSPLIT_DEFS = ["icoV1", "icoV2", "icoV3", "rhomboDiag", "cutN", "rhomboAt0", "cleoAt0", "antoniusMid", "cleoFar"]
+RSPLIT_THMS = ["rhombo_coords", "rhombo_split"]
 GEN = {"C": "FacePyr/GenPyrC.lean", "T": "FacePyr/GenPyrT.lean", "O": "FacePyr/GenPyrO.lean",
        "D": "Packets/GenPyrD.lean", "I": "Packets/GenPyrI.lean"}
 TILE = "⟨T.P, T.poly, T.nonempty_interior, T.cover, T.disjoint, T.locallyFinite⟩"
@@ -117,9 +120,14 @@ vectors triples of them (`ZV`, `evV`); `sol a b` is the solid `{x | ⟪a i, x⟫
 For the icosahedron with corners `(0, ±1, ±φ)` and its cyclic permutations, and one face `v₁ = (0, 1, φ)`,
 `v₂ = (0, −1, φ)`, `v₃ = (φ, 0, 1)`: the Cleo-Icos (`Cleo`) is the cone from the centre over that face, the golden
 rhombohedron (`Rhombo`) is spanned by `v₁, v₂, v₃`, and Antonius (`Antonius`) is the rhombohedron less the Cleo-Icos at
-its two sharp corners, the solid with the six corners `vᵢ` and `vᵢ + vⱼ`; each is given by its exact face planes.
+its two sharp corners, the solid with the six corners `vᵢ` and `vᵢ + vⱼ`; each is given by its exact face planes, each
+translated to its centroid and scaled (`Cleo` is `1/4`, `Rhombo` and `Antonius` `1/2` of an integer frame). `Cleo`
+(Corollary 3) and the icosahedron pyramid `pyrISet` of the main theorem (item 7, another face, at edge 4) are separate
+placements of the Cleo-Icos, and no Lean statement relates them; item 12 places `Cleo`, `Rhombo` and `Antonius` in one
+frame.
 
-1. `cleo_volume`, `rhombo_volume`, `antonius_volume`: the volumes are `(3 + √5)/6`, `3 + √5` and `2(3 + √5)/3`.
+1. `cleo_volume`, `rhombo_volume`, `antonius_volume`: the volumes are `(3 + √5)/6`, `3 + √5` and `2(3 + √5)/3`
+   (auxiliary, for the icosahedron of edge 2; not stated in the paper; the ratios 4 and 6 of Corollary 3 follow).
 2. `antonius_eq`, `rhombo_eq`: **Antonius has exactly 4 times the volume of the Cleo-Icos, the golden rhombohedron
    exactly 6 times** (Corollary 3).
 3. `antonius_antiprism`: **Antonius is a trigonal antiprism** (Corollary 3): its solid is the convex hull of its six
@@ -166,14 +174,26 @@ its two sharp corners, the solid with the six corners `vᵢ` and `vᵢ + vⱼ`; 
    only if `U` is `{C}`, `{T, O}` or `{C, T, O}`. **Corollary 1** `corollary1_alone_iff`, `corollary1_pairs_iff`: a
    face pyramid fills space alone if and only if it is the cube's; two different ones fill space together if and only
    if they are the tetrahedron's and the octahedron's.
+12. Corollary 3 in one frame. `icoV1`, `icoV2`, `icoV3` are `v₁, v₂, v₃`; `rhomboAt0`, `cleoAt0`, `antoniusMid` and
+   `cleoFar` are `Rhombo`, `Cleo`, `Antonius` and the point reflection `-Cleo` translated along `v₁ + v₂ + v₃`
+   (`rhomboDiag`), the rhombohedron's sharp corner at the centre `0`. `rhombo_coords`: `⟪cutN, a v₁ + b v₂ + c v₃⟫ =
+   a + b + c`, and `rhomboAt0` is the set of the points `a v₁ + b v₂ + c v₃` with `0 ≤ a, b, c ≤ 1`. `rhombo_split`:
+   **the planes `x + y + z = 1` and `2` (coordinates along `v₁, v₂, v₃`) cut the golden rhombohedron into a Cleo-Icos
+   at each sharp corner and Antonius in the middle**: `cleoAt0`, `antoniusMid`, `cleoFar` are its parts with
+   `x + y + z ≤ 1`, `1 ≤ x + y + z ≤ 2` and `2 ≤ x + y + z`, their union is the rhombohedron and their interiors are
+   pairwise disjoint. `FacePyramids.I_goldenAngle`: the lines from the centre to the corners `iP`, `iQ`, `iQ'` of a
+   face (`2v₁, 2v₂, 2v₃`) meet pairwise at `arccos(1/√5)`, the angle of the golden rhombus.
 
-Not stated here: Corollary 2 (equal numbers), that the Cleo-Icos and Antonius, or the solids of Table 2, tile space.
+Not stated here: Corollary 2 (equal numbers), that the Cleo-Icos and Antonius, or the solids of Table 2, tile space;
+Table 2's "icosahedron + 6 edge roofs (Admiral Caps) is the regular octahedron"; the edge counts of Table 1 and of
+Corollary 3 (Antonius's 6 triangle edges and 6 zigzag edges) and which of Antonius's two angles lies on which edges.
 
 **Sources.** DICTO, *Aristotle's Pyramid* (paper #44, Part I of *The Centre Pyramids: from Plato to Kepler*), Zenodo,
 version 4, doi:10.5281/zenodo.23930107 (concept doi:10.5281/zenodo.23529497): main theorem, Lemmas 1 and 2,
 Table 1, Corollaries 1 and 3, Table 2. The claim examined is Aristotle's
-(*On the Heavens* III.8, 306b): among solids only "the pyramid and the cube" fill space. The Cleo-Icos, Antonius,
-the Admiral Caps, the Dogstar and the icosahedral octet are DICTO's, with their names; Euclid's roof is Euclid's
+(*On the Heavens* III.8, 306b): among solids only "the pyramid and the cube" fill space. The names Cleo-Icos, Antonius
+and Admiral Caps are DICTO's; Antonius, the Admiral Caps and the icosahedral octet are DICTO's; the Cleo-Icos solid is
+classical (credited in #20); the Dogstar is Hart's solid (1996, stellation 8). Euclid's roof is Euclid's
 (*Elements* XIII.17); the dodecahedron–Dogstar tiling is G. W. Hart's (1996). Every definition and statement is copied
 character for character from the Lean library by `scripts/mk_challenge.py` (namespaces renamed, the qualifier
 `DehnCanon.Library.` dropped); the comment before each group names its file. The tiling, angle and similar-copy
@@ -196,7 +216,7 @@ def build(solution):
     out = ["module", "", "public import Mathlib"]
     if solution:
         out += ["public import DictoNesting.Aristotle44", "public import Grp51.R052", "public import Rec078.Pyramids",
-                "public import FacePyr.Main", "public import FacePyr.Fill"]
+                "public import FacePyr.Main", "public import FacePyr.Fill", "public import FacePyr.RhomboSplit"]
     out += ["", "@[expose] public section", "", HEADER, "", "namespace AristotlesPyramid", ""]
     out += ["-- from ZPhi.lean", ""]
     for n in ["ZP", "ZV", "zpAdd", "zpMul", "zvSmul", "zvDot", "gold", "ev", "evV"]:
@@ -251,6 +271,8 @@ def build(solution):
     out.append("")
     for n in PYR_THMS:
         thm(out, PYR, n, f"Rec078.{n}", solution)
+    out.append("-- from RhomboSplit.lean")
+    thm(out, RSPLIT, "I_goldenAngle", "Rec078.I_goldenAngle", solution)
     out += ["end AristotlesPyramid.FacePyramids", ""]
     out += ["namespace AristotlesPyramid", "", "open Set MeasureTheory Module", "open scoped RealInnerProductSpace Real Pointwise",
             ""]
@@ -286,6 +308,12 @@ def build(solution):
     for n, fname, proof in FILL_THMS:
         out.append(f"-- from {fname.split('/')[-1]}")
         thm(out, fname, n, None, solution, proof=proof)
+    out += ["-- from RhomboSplit.lean", ""]
+    for n in RSPLIT_DEFS:
+        out += block(RSPLIT, n)
+    out.append("")
+    for n in RSPLIT_THMS:
+        thm(out, RSPLIT, n, None, solution, proof=f"exact FacePyr.{n}")
     out += ["end AristotlesPyramid", ""]
     return "\n".join(out)
 

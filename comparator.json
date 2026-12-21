@@ -24,6 +24,7 @@
     "AristotlesPyramid.FacePyramids.I_face",
     "AristotlesPyramid.FacePyramids.I_baseDihedral",
     "AristotlesPyramid.FacePyramids.I_sideDihedral",
+    "AristotlesPyramid.FacePyramids.I_goldenAngle",
     "AristotlesPyramid.angles_independent",
     "AristotlesPyramid.angles_round_an_edge",
     "AristotlesPyramid.pyrC_angles",
@@ -42,7 +43,9 @@
     "AristotlesPyramid.fills_CTO",
     "AristotlesPyramid.main_theorem",
     "AristotlesPyramid.corollary1_alone_iff",
-    "AristotlesPyramid.corollary1_pairs_iff"
+    "AristotlesPyramid.corollary1_pairs_iff",
+    "AristotlesPyramid.rhombo_coords",
+    "AristotlesPyramid.rhombo_split"
   ],
   "definition_names": [],
   "permitted_axioms": [

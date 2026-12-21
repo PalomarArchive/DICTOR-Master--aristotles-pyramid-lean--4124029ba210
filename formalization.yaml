@@ -25,21 +25,30 @@ project:
     Corollary 1 (alone exactly the cube pyramid fills space, in pairs
     exactly the tetrahedron and octahedron pyramids), all dihedral angles of the five face
     pyramids and of Antonius read from the solids (pi - theta_I/2 and 108
-    degrees), and the exact computations on explicit solids: Corollary 3's split of the prolate golden rhombohedron
-    into two Cleo-Icos (the icosahedron's face pyramid) and Antonius, with
-    volumes in the ratio 1 : 4 : 6 (Cleo-Icos (3 + sqrt 5)/6, Antonius
+    degrees), and the exact computations on explicit solids: Corollary 3's
+    golden rhombus angle arccos(1/sqrt 5) between the lines from the centre
+    to the corners of a face, and its split of the prolate golden
+    rhombohedron by the planes x + y + z = 1, 2 into two Cleo-Icos (the
+    icosahedron's face pyramid) and Antonius, with pairwise disjoint
+    interiors, in one frame, and volumes in the ratio 1 : 4 : 6 (auxiliary,
+    for the icosahedron of edge 2: Cleo-Icos (3 + sqrt 5)/6, Antonius
     2(3 + sqrt 5)/3, rhombohedron 3 + sqrt 5) and Antonius a trigonal
     antiprism (hull of its six corners, eight triangular faces, two
     parallel cut triangles, point symmetry, a three-fold rotation); the
     base-edge and side-edge dihedral angles of the five face pyramids
     (Table 1); and the volume ratios quoted in Table 2 (the icosahedra take
-    (175 - 75 sqrt 5)/12 of the icosahedral octet; the dodecahedron is the
-    cube of edge phi and six of Euclid's roofs, the Dogstar the cube less
-    six roofs, and one dodecahedron per two cubes takes (5 + sqrt 5)/8).
+    (175 - 75 sqrt 5)/12 of the icosahedral octet; the dodecahedron has the
+    volume of the cube of edge phi and six of Euclid's roofs, the Dogstar
+    of the cube less six roofs, and one dodecahedron per two cubes takes
+    (5 + sqrt 5)/8).
     Solids are the solution sets of exact face inequalities in Z[phi];
     volumes come from kernel-checked fan certificates (decide +kernel).
     Not formalised: Corollary 2, and the tilings of Corollary 3 and Table 2
-    (golden rhombohedra, the icosahedral octet, dodecahedra and Dogstars).
+    (golden rhombohedra, the icosahedral octet, dodecahedra and Dogstars);
+    Table 2's "icosahedron + 6 edge roofs (Admiral Caps) is the regular
+    octahedron"; the edge counts of Table 1 and Corollary 3 (Antonius's 6
+    triangle edges and 6 zigzag edges) and which of Antonius's two angles
+    lies on which edges.
   authors:
     - name: "DICTO"
       orcid: "0009-0001-2620-2036"
@@ -62,20 +71,25 @@ sources:
         github: "DICTOR-Master"
     id: "doi:10.5281/zenodo.23930107"
     type: "paper"
-    location: "Zenodo, paper #44, version 4 (4 November 2026; concept DOI 10.5281/zenodo.23529497); main theorem, Lemmas 1 and 2, Table 1, Corollaries 1 and 3 and Table 2 (Sections 1, 2, 3 and 5)"
+    location: "Zenodo, paper #44, version 4 (dated 3 November 2026; published on Zenodo 4 November 2026; concept DOI 10.5281/zenodo.23529497); main theorem, Lemmas 1 and 2, Table 1, Corollaries 1 and 3 and Table 2 (Sections 1, 2, 3 and 5)"
     relationship: "formalizes"
     note: >-
-      Corollary 3 (the golden rhombohedron is two Cleo-Icos and Antonius;
-      Antonius is a trigonal antiprism of exactly 4 times the Cleo-Icos's
-      volume, the rhombohedron 6 times) is cleo_volume, rhombo_volume,
-      antonius_volume, antonius_eq, rhombo_eq and antonius_antiprism. Table
+      Corollary 3 (the lines from the centre to the corners of a face meet
+      at arccos(1/sqrt 5); the planes x + y + z = 1, 2 cut the golden
+      rhombohedron into two Cleo-Icos and Antonius; Antonius is a trigonal
+      antiprism of exactly 4 times the Cleo-Icos's volume, the rhombohedron
+      6 times) is FacePyramids.I_goldenAngle, rhombo_coords, rhombo_split,
+      antonius_eq, rhombo_eq and antonius_antiprism, with the auxiliary
+      volumes cleo_volume, rhombo_volume and antonius_volume. Table
       1 (the dihedral angles of the five face pyramids along base and side
       edges) is the ten FacePyramids.*_baseDihedral and *_sideDihedral
       theorems, with D_face and I_face for the base corners used. Table 2's
       exact fractions are icosa_octet_density, dodeca_cube_roofs,
-      dogstar_cube_roofs and dodeca_dogstar_density. The Cleo-Icos,
-      Antonius, the Admiral Caps, the Dogstar and the icosahedral octet are
-      DICTO's, with their names; the question is DICTO's. The main
+      dogstar_cube_roofs and dodeca_dogstar_density. The names Cleo-Icos,
+      Antonius and Admiral Caps are DICTO's; Antonius, the Admiral Caps and
+      the icosahedral octet are DICTO's; the Cleo-Icos solid is classical
+      (credited in #20); the Dogstar is Hart's solid (1996, stellation 8).
+      The question is DICTO's. The main
       theorem's "only if" half is main_theorem_a, main_theorem_b and
       main_theorem_only_if; its "if" half (the three tilings) is fills_C,
       fills_TO and fills_CTO; the equivalence is main_theorem; Lemma 1 is
@@ -84,8 +98,11 @@ sources:
       corollary1_alone_iff and corollary1_pairs_iff (both halves); Table 1
       read from the solids is pyrC_angles ... pyrI_angles; Antonius's
       angles are antonius_angles. Not formalised: Corollary 2, the
-      counting-map remark of Corollary 3, and that the solids of Corollary 3
-      and Table 2 tile space.
+      counting-map remark of Corollary 3, that the solids of Corollary 3
+      and Table 2 tile space, Table 2's "icosahedron + 6 edge roofs (Admiral
+      Caps) is the regular octahedron", the edge counts of Table 1 and
+      Corollary 3 (6 triangle edges, 6 zigzag edges) and which of Antonius's
+      two angles lies on which edges.
     license: "CC-BY-SA-4.0"
     author_endorsement: "participated"
   - title: "On the Heavens (De Caelo), Book III, chapter 8"
@@ -160,16 +177,27 @@ sources:
     relationship: "background"
     note: "The Cleo-Icos and Antonius filling the prolate golden rhombohedron, the source of Corollary 3."
     author_endorsement: "participated"
-  - title: "Every Mix of the Platonic Solids Fills Space"
+  - title: "The DICTO Sunstar"
     authors:
       - name: "DICTO"
         orcid: "0009-0001-2620-2036"
         github: "DICTOR-Master"
-    id: "doi:10.5281/zenodo.23551326"
+    id: "doi:10.5281/zenodo.23497702"
     type: "paper"
-    location: "Zenodo, paper #47"
+    location: "Zenodo, paper #42"
     relationship: "background"
-    note: "The exact solids (cube, roofs, dodecahedron, icosahedron, octahedron, tetrahedron face pyramid) used for Table 2, from the library module Mix057."
+    note: "Cited in the paper's Table 2 for the exact dodecahedron-Dogstar tiling, whose density (5 + sqrt 5)/8 is dodeca_dogstar_density."
+    author_endorsement: "participated"
+  - title: "Kaleidohedra by DICTO, finding F21: The icosahedral octet"
+    authors:
+      - name: "DICTO"
+        orcid: "0009-0001-2620-2036"
+        github: "DICTOR-Master"
+    id: "doi:10.5281/zenodo.23284390"
+    type: "other"
+    location: "Zenodo, release v2026.10.11-octet, finding F21"
+    relationship: "background"
+    note: "Cited in the paper's Table 2 for the icosahedral octet, whose density (175 - 75 sqrt 5)/12 is icosa_octet_density."
     author_endorsement: "participated"
 
 related_formalizations:
@@ -205,23 +233,28 @@ related_formalizations:
 
 status:
   scope: >-
-    Formalised (Challenge, 41 theorems): main_theorem (the main theorem, an
+    Formalised (Challenge, 44 theorems): main_theorem (the main theorem, an
     equivalence); main_theorem_a, main_theorem_b, main_theorem_only_if (its
     "only if" half); fills_C, fills_TO, fills_CTO (its "if" half, the three
     tilings); corollary1_alone_iff, corollary1_pairs_iff, corollary1_alone,
     corollary1_pairs (Corollary 1); angles_round_an_edge (Lemma 1);
     angles_independent (Lemma 2); pyrC/T/O/D/I_angles (Table 1, every
     dihedral angle of each face pyramid, read from the solid);
-    antonius_angles, cleo_volume, rhombo_volume, antonius_volume,
-    antonius_eq, rhombo_eq, antonius_antiprism (Corollary 3);
+    antonius_angles, FacePyramids.I_goldenAngle, rhombo_coords,
+    rhombo_split, antonius_eq, rhombo_eq, antonius_antiprism (Corollary 3),
+    with the auxiliary volumes cleo_volume, rhombo_volume, antonius_volume;
     FacePyramids.C/T/O/D/I_baseDihedral and _sideDihedral, D_face, I_face
     (Table 1 at one edge each); icosa_octet_density, dodeca_cube_roofs,
     dogstar_cube_roofs, dodeca_dogstar_density (Table 2). Not formalised:
     Corollary 2 (equal numbers), the counting-map remark of Corollary 3,
     the tilings of Corollary 3 and Table 2 (the golden rhombohedron
-    lattice, the icosahedral octet, the dodecahedron-Dogstar tiling), and
-    that the exact data are the named solids beyond the facts
-    stated (D_face, I_face; the antiprism structure; the dihedral angles).
+    lattice, the icosahedral octet, the dodecahedron-Dogstar tiling),
+    Table 2's "icosahedron + 6 edge roofs (Admiral Caps) is the regular
+    octahedron", the edge counts of Table 1 and Corollary 3 (Antonius's 6
+    triangle edges and 6 zigzag edges) and which of Antonius's two angles
+    lies on which edges, and that the exact data are the named solids
+    beyond the facts stated (D_face, I_face; the antiprism structure; the
+    dihedral angles; the cut of the rhombohedron).
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -239,7 +272,7 @@ automation:
         and the comparator against Mathlib v4.35.0-rc2 on a Linux compute
         machine.
       cost:
-        wall_time: "library proofs 11 December 2026; entry packaging, the main theorem (both halves), Lemmas 1 and 2, Corollary 1 and the angles read from the solids 22 December 2026"
+        wall_time: "library proofs 11 December 2026; entry packaging, the main theorem (both halves), Lemmas 1 and 2, Corollary 1, the angles read from the solids, the cut of the golden rhombohedron and the golden rhombus angle 22 December 2026"
         spend_usd: "subscription-based"
         hardware: "local Linux machine"
       prompting_notes: >-
@@ -250,35 +283,47 @@ automation:
     DICTO posed the formalization and directed the work; every definition,
     statement and proof was written by the agent. The build was checked by a
     full recompilation and #print axioms (only propext, Classical.choice and
-    Quot.sound for all 41 theorems), and twenty-seven altered statements were
+    Quot.sound for all 44 theorems), and thirty altered statements were
     each rejected: Antonius 5 times the Cleo-Icos; the rhombohedron 7 times;
     every face of Antonius through 4 corners; the rotation fixing a corner;
-    density (5 - sqrt 5)/8; the Cleo-Icos side angle 2 pi/3; the
-    tetrahedron pyramid's base angle arccos(1/3); Lemma 2 with arccos(-1/3)
-    for theta_I; the cube pyramid's base angle pi/3; the tetrahedron
-    pyramid's base angle arccos(1/3) read from the set; the octahedron
-    pyramid's side angle 2 pi/3; the dodecahedron pyramid's side angle
-    2 pi/5; the Cleo-Icos's side angle 2 pi/3; Antonius's zigzag angle
-    2 pi/5; Lemma 1 with sum pi; (a) excluding the cube pyramid; (b) with
-    the dodecahedron pyramid for the octahedron's; the main theorem with
-    {C, I} for {C, T, O}; Corollary 1 alone giving the tetrahedron pyramid;
-    Corollary 1 pairs giving cube and octahedron; the tetrahedron pyramid
+    density (5 - sqrt 5)/8; the Cleo-Icos side angle 2 pi/3
+    (I_sideDihedral); the tetrahedron pyramid's base angle arccos(1/3)
+    (T_baseDihedral); Lemma 2 with arccos(-1/3) for theta_I; the cube
+    pyramid's base angle pi/3; the tetrahedron pyramid's base angle
+    arccos(1/3) read from the set (pyrT_angles); the octahedron pyramid's
+    side angle 2 pi/3; the dodecahedron pyramid's side angle 2 pi/5; the
+    Cleo-Icos's side angle 2 pi/3 read from the set (pyrI_angles);
+    Antonius's zigzag angle 2 pi/5; Lemma 1 with sum pi; (a) excluding the
+    cube pyramid; (b) with the dodecahedron pyramid for the octahedron's;
+    the main theorem with {C, I} for {C, T, O}; Corollary 1 alone giving
+    the tetrahedron pyramid (corollary1_alone); Corollary 1 pairs giving
+    cube and octahedron (corollary1_pairs); the tetrahedron pyramid
     alone filling space by the octet construction; the cube pyramids of the
     unit cubes at size 1; the octahedron pyramid in the cube at size 1; the
     main theorem with {C, O} for {T, O}; Corollary 1 alone giving the
-    tetrahedron pyramid; Corollary 1 pairs giving cube and tetrahedron; the
-    half-space construction using only cube and octahedron pyramids. No
+    tetrahedron pyramid (corollary1_alone_iff); Corollary 1 pairs giving
+    cube and tetrahedron (corollary1_pairs_iff); the half-space
+    construction using only cube and octahedron pyramids; the Cleo-Icos at
+    the sharp corner cut off by the plane x + y + z = 1/2 (rhombo_split);
+    the golden rhombus angle arccos(1/3) (I_goldenAngle); the placed
+    rhombohedron with coordinates up to 2 (rhombo_coords). No
     independent human line-by-line audit
     of the Lean code has been made.
 
 fidelity:
   divergences: >-
     (1) Each solid is the solution set sol a b of its exact face
-    inequalities, with coordinates in Z[phi] scaled to integers: Cleo is
-    (1/4) of its frame, Rhombo and Antonius (1/2), the Table 2 solids (1/2)
-    and Q' (phi^2/16); antonius_antiprism is stated in the frame of
-    VolA44Antonius, of which Antonius is the (1/2) scaling. The paper's
-    icosahedron has corners (0, +-1, +-phi). (2) Table 1's angles are
+    inequalities, with coordinates in Z[phi] scaled to integers, each
+    translated to its centroid and scaled: Cleo is (1/4) of its frame,
+    Rhombo and Antonius (1/2), the Table 2 solids (1/2) and Q' (phi^2/16);
+    antonius_antiprism is stated in the frame of VolA44Antonius, of which
+    Antonius is the (1/2) scaling. The paper's icosahedron has corners
+    (0, +-1, +-phi). rhombo_split places Cleo, Rhombo and Antonius in one
+    frame (rhomboAt0, cleoAt0, antoniusMid, cleoFar: translations along
+    v1 + v2 + v3 and, for the far Cleo-Icos, the point reflection, the
+    sharp corner at the centre, as in the paper). Cleo (Corollary 3) and
+    pyrISet (the main theorem; another face, at edge 4) are separate
+    placements of the Cleo-Icos, and no Lean statement relates them. (2) Table 1's angles are
     stated for one exact base face per pyramid (apex at the centre 0), with
     dihedral computed from three points on each half-plane; that the five
     sets of corners are faces of the regular solids is shown only by
@@ -330,18 +375,34 @@ review:
 alignment:
   namespace: "AristotlesPyramid"
   statements:
-    - source: "#44, Corollary 3 (Cleo-Icos volume)"
+    - source: "#44, Corollary 3 (Cleo-Icos volume; auxiliary)"
       lean: "AristotlesPyramid.cleo_volume"
       module: "Challenge"
       status: "proved"
-    - source: "#44, Corollary 3 (golden rhombohedron volume)"
+      note: "Auxiliary, for the icosahedron of edge 2; not stated in the paper; the ratios 4 and 6 of Corollary 3 follow."
+    - source: "#44, Corollary 3 (golden rhombohedron volume; auxiliary)"
       lean: "AristotlesPyramid.rhombo_volume"
       module: "Challenge"
       status: "proved"
-    - source: "#44, Corollary 3 (Antonius volume)"
+      note: "Auxiliary, for the icosahedron of edge 2; not stated in the paper; the ratios 4 and 6 of Corollary 3 follow."
+    - source: "#44, Corollary 3 (Antonius volume; auxiliary)"
       lean: "AristotlesPyramid.antonius_volume"
       module: "Challenge"
       status: "proved"
+      note: "Auxiliary, for the icosahedron of edge 2; not stated in the paper; the ratios 4 and 6 of Corollary 3 follow."
+    - source: "#44, Corollary 3 (the lines from the centre to the corners of a face meet at arccos(1/sqrt 5))"
+      lean: "AristotlesPyramid.FacePyramids.I_goldenAngle"
+      module: "Challenge"
+      status: "proved"
+    - source: "#44, Corollary 3 (coordinates along the three lines; the golden rhombohedron they span)"
+      lean: "AristotlesPyramid.rhombo_coords"
+      module: "Challenge"
+      status: "proved"
+    - source: "#44, Corollary 3 (the planes x + y + z = 1, 2 cut the golden rhombohedron into a Cleo-Icos at each sharp corner and Antonius)"
+      lean: "AristotlesPyramid.rhombo_split"
+      module: "Challenge"
+      status: "proved"
+      note: "In one frame; the three pieces' union is the rhombohedron and their interiors are pairwise disjoint."
     - source: "#44, Corollary 3 (Antonius exactly 4 times the Cleo-Icos)"
       lean: "AristotlesPyramid.antonius_eq"
       module: "Challenge"
@@ -451,6 +512,19 @@ alignment:
       lean: "AristotlesPyramid.antonius_angles"
       module: "Challenge"
       status: "proved"
+      note: "The set of the two values; which edges carry which is not stated."
+    - source: "#44, Corollary 3 (Antonius's 6 triangle edges and 6 zigzag edges, and which angle lies on which)"
+      lean: "none"
+      module: "none"
+      status: "not formalized"
+    - source: "#44, Table 1 (edge counts)"
+      lean: "none"
+      module: "none"
+      status: "not formalized"
+    - source: "#44, Table 2 (an icosahedron + 6 edge roofs, the Admiral Caps, is the regular octahedron)"
+      lean: "none"
+      module: "none"
+      status: "not formalized"
 
 acknowledgements: >-
   Mathlib and the Lean FRO toolchain; the Palomar template. I. Niven for the

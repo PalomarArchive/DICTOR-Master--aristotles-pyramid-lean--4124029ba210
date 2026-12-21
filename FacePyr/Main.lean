@@ -56,8 +56,8 @@ theorem pyrD_angles (θ : ℝ) : EdgeAngle pyrDSet θ ↔ θ = Real.arccos (-1 /
 theorem pyrI_angles (θ : ℝ) : EdgeAngle pyrISet θ ↔ θ = Real.arccos (-√5 / 3) / 2 ∨ θ = 2 * Real.pi / 5 := by
   rw [pyrI_edgeAngle, arccos_ico, show (3 * Real.pi / 2 - 2 * β) / 2 = 3 * Real.pi / 4 - β by ring]
 
-/-- **Antonius's dihedral angles** (Corollary 3): `π − θ_I/2` along its triangle edges, with
-`θ_I = arccos (−√5/3)`, and `3π/5` (108°) along its zigzag edges. -/
+/-- **Antonius's dihedral angles** (Corollary 3): the angles occurring are exactly `π − θ_I/2`, with
+`θ_I = arccos (−√5/3)`, and `3π/5` (108°); which edges carry which is not stated. -/
 theorem antonius_angles (θ : ℝ) :
     EdgeAngle Antonius θ ↔ θ = Real.pi - Real.arccos (-√5 / 3) / 2 ∨ θ = 3 * Real.pi / 5 := by
   rw [antonius_edgeAngle, arccos_ico, show Real.pi - (3 * Real.pi / 2 - 2 * β) / 2 = Real.pi / 4 + β by ring]
