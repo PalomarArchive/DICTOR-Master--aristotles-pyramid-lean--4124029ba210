@@ -5,6 +5,7 @@ public import DictoNesting.Aristotle44
 public import Grp51.R052
 public import Rec078.Pyramids
 public import FacePyr.Main
+public import FacePyr.Fill
 
 @[expose] public section
 
@@ -58,20 +59,29 @@ its two sharp corners, the solid with the six corners `vᵢ` and `vᵢ + vⱼ`; 
    tiles occur; `main_theorem_only_if`: a non-empty `U` that fills space is `{C}`, `{T, O}` or `{C, T, O}`.
 10. Corollary 1 (the "only" halves): `corollary1_alone`, a face pyramid that fills space alone is the cube's;
    `corollary1_pairs`, two different face pyramids that fill space together are the tetrahedron's and the octahedron's.
+11. The "if" half. `FillsSpaceAt U c`: some tiling has every tile a congruent copy (the image under a rigid motion,
+   reflections allowed) of `c k • facePyr k` for some `k ∈ U`, one size for each kind, and uses every pyramid of `U`.
+   `fills_C`, `fills_TO`, `fills_CTO`: `{C}`, `{T, O}` and `{C, T, O}` fill space so, with the cube pyramid at size
+   1/2 (a cube of edge 1) and the tetrahedron and octahedron pyramids at sizes 1/2 and 1 (edge √2): six cube pyramids
+   make a cube; the octet of tetrahedra and octahedra cut from their centres; the octet below the plane `z = 0` and
+   unit cubes cut into cube pyramids above it. **Main theorem** `main_theorem`: a non-empty `U` fills space if and
+   only if `U` is `{C}`, `{T, O}` or `{C, T, O}`. **Corollary 1** `corollary1_alone_iff`, `corollary1_pairs_iff`: a
+   face pyramid fills space alone if and only if it is the cube's; two different ones fill space together if and only
+   if they are the tetrahedron's and the octahedron's.
 
-Not stated here: that `{C}`, `{T, O}` and `{C, T, O}` fill space (the "if" half of the main theorem and of
-Corollary 1), Corollary 2 (equal numbers), that the Cleo-Icos and Antonius, or the solids of Table 2, tile space.
+Not stated here: Corollary 2 (equal numbers), that the Cleo-Icos and Antonius, or the solids of Table 2, tile space.
 
 **Sources.** DICTO, *Aristotle's Pyramid* (paper #44, Part I of *The Centre Pyramids: from Plato to Kepler*), Zenodo,
-version 4, doi:10.5281/zenodo.23930107 (concept doi:10.5281/zenodo.23529497): main theorem (only if), Lemmas 1 and 2,
-Table 1, Corollaries 1 (only if) and 3, Table 2. The claim examined is Aristotle's
+version 4, doi:10.5281/zenodo.23930107 (concept doi:10.5281/zenodo.23529497): main theorem, Lemmas 1 and 2,
+Table 1, Corollaries 1 and 3, Table 2. The claim examined is Aristotle's
 (*On the Heavens* III.8, 306b): among solids only "the pyramid and the cube" fill space. The Cleo-Icos, Antonius,
 the Admiral Caps, the Dogstar and the icosahedral octet are DICTO's, with their names; Euclid's roof is Euclid's
 (*Elements* XIII.17); the dodecahedron–Dogstar tiling is G. W. Hart's (1996). Every definition and statement is copied
 character for character from the Lean library by `scripts/mk_challenge.py` (namespaces renamed, the qualifier
 `DehnCanon.Library.` dropped); the comment before each group names its file. The tiling, angle and similar-copy
 definitions and Lemma 1 come from DICTO's Dehn Canon and Dehn packets entries (PALOMAR-2026-11-20-000003,
-PALOMAR-2026-11-26-000007); the counting map follows DICTO's entry PALOMAR-2026-11-26-000029; the rational
+PALOMAR-2026-11-26-000007); the counting map and the tiling by unit cubes follow DICTO's entry PALOMAR-2026-11-26-000029;
+the octet is Maurolico's (1529); the rational
 independence of the angles is proved with Niven's theorem (Mathlib `niven`). The Lean code was written with Claude (Anthropic).
 -/
 
@@ -666,5 +676,68 @@ theorem corollary1_pairs (k l : Fin 5) (hkl : k ≠ l) (h : FillsSpace {k, l}) :
     ({k, l} : Finset (Fin 5)) = {1, 2} := by
   obtain ⟨ι, T, h1, h2⟩ := h
   exact FacePyr.corollary1_pairs k l hkl ⟨ι, ⟨T.P, T.poly, T.nonempty_interior, T.cover, T.disjoint, T.locallyFinite⟩, h1, h2⟩
+
+-- from Fill.lean
+
+/-- `U` fills space with congruent copies (mirror images allowed) of the pyramids `c k • facePyr k`, one size for
+each kind: some tiling of 3-space by convex polytopes has every tile the image of `c k • facePyr k` under a rigid
+motion for some `k ∈ U`, and uses every pyramid of `U`. -/
+def FillsSpaceAt (U : Finset (Fin 5)) (c : Fin 5 → ℝ) : Prop :=
+  ∃ (ι : Type) (T : ConvexTiling ι R3), (∀ i, ∃ k ∈ U, ∃ g : R3 ≃ᵃⁱ[ℝ] R3, T.P i = g '' (c k • facePyr k)) ∧
+    ∀ k ∈ U, ∃ i, ∃ g : R3 ≃ᵃⁱ[ℝ] R3, T.P i = g '' (c k • facePyr k)
+
+-- from Fill.lean
+/-- **`{C}` fills space**: six cube pyramids make a cube, and cubes fill space. -/
+theorem fills_C : FillsSpaceAt {0} ![1 / 2, 1 / 2, 1, 1, 1] := by
+  obtain ⟨ι, T, h1, h2⟩ := FacePyr.fills_C
+  exact ⟨ι, ⟨T.P, T.poly, T.nonempty_interior, T.cover, T.disjoint, T.locallyFinite⟩, h1, h2⟩
+
+-- from Fill.lean
+/-- **`{T, O}` fills space**: the octet of regular tetrahedra and octahedra, each cut from its centre into its face
+pyramids. -/
+theorem fills_TO : FillsSpaceAt {1, 2} ![1 / 2, 1 / 2, 1, 1, 1] := by
+  obtain ⟨ι, T, h1, h2⟩ := FacePyr.fills_TO
+  exact ⟨ι, ⟨T.P, T.poly, T.nonempty_interior, T.cover, T.disjoint, T.locallyFinite⟩, h1, h2⟩
+
+-- from Fill.lean
+/-- **`{C, T, O}` fills space**: the octet cut from its centres below the plane `z = 0`, unit cubes cut into cube
+pyramids above it. -/
+theorem fills_CTO : FillsSpaceAt {0, 1, 2} ![1 / 2, 1 / 2, 1, 1, 1] := by
+  obtain ⟨ι, T, h1, h2⟩ := FacePyr.fills_CTO
+  exact ⟨ι, ⟨T.P, T.poly, T.nonempty_interior, T.cover, T.disjoint, T.locallyFinite⟩, h1, h2⟩
+
+-- from Fill.lean
+/-- **Main theorem.** A non-empty set of the five face pyramids fills space if and only if it is `{C}`, `{T, O}`
+or `{C, T, O}` (0 cube, 1 tetrahedron, 2 octahedron). -/
+theorem main_theorem (U : Finset (Fin 5)) (hU : U.Nonempty) :
+    FillsSpace U ↔ U = {0} ∨ U = {1, 2} ∨ U = {0, 1, 2} := by
+  constructor
+  · rintro ⟨ι, T, h1, h2⟩
+    exact (FacePyr.main_theorem U hU).1 ⟨ι, ⟨T.P, T.poly, T.nonempty_interior, T.cover, T.disjoint, T.locallyFinite⟩, h1, h2⟩
+  · intro h
+    obtain ⟨ι, T, h1, h2⟩ := (FacePyr.main_theorem U hU).2 h
+    exact ⟨ι, ⟨T.P, T.poly, T.nonempty_interior, T.cover, T.disjoint, T.locallyFinite⟩, h1, h2⟩
+
+-- from Fill.lean
+/-- **Corollary 1, alone.** A single face pyramid fills space alone if and only if it is the cube's. -/
+theorem corollary1_alone_iff (k : Fin 5) : FillsSpace {k} ↔ k = 0 := by
+  constructor
+  · rintro ⟨ι, T, h1, h2⟩
+    exact (FacePyr.corollary1_alone_iff k).1 ⟨ι, ⟨T.P, T.poly, T.nonempty_interior, T.cover, T.disjoint, T.locallyFinite⟩, h1, h2⟩
+  · intro h
+    obtain ⟨ι, T, h1, h2⟩ := (FacePyr.corollary1_alone_iff k).2 h
+    exact ⟨ι, ⟨T.P, T.poly, T.nonempty_interior, T.cover, T.disjoint, T.locallyFinite⟩, h1, h2⟩
+
+-- from Fill.lean
+/-- **Corollary 1, pairs.** Two different face pyramids fill space together if and only if they are the
+tetrahedron's and the octahedron's. -/
+theorem corollary1_pairs_iff (k l : Fin 5) (hkl : k ≠ l) :
+    FillsSpace {k, l} ↔ ({k, l} : Finset (Fin 5)) = {1, 2} := by
+  constructor
+  · rintro ⟨ι, T, h1, h2⟩
+    exact (FacePyr.corollary1_pairs_iff k l hkl).1 ⟨ι, ⟨T.P, T.poly, T.nonempty_interior, T.cover, T.disjoint, T.locallyFinite⟩, h1, h2⟩
+  · intro h
+    obtain ⟨ι, T, h1, h2⟩ := (FacePyr.corollary1_pairs_iff k l hkl).2 h
+    exact ⟨ι, ⟨T.P, T.poly, T.nonempty_interior, T.cover, T.disjoint, T.locallyFinite⟩, h1, h2⟩
 
 end AristotlesPyramid

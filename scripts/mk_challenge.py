@@ -61,6 +61,7 @@ A44, MIX, R052, PYR = ("DictoNesting/Aristotle44.lean", "DictoNesting/Vol/Mix057
                        "Rec078/Pyramids.lean")
 LOCAL, LEM2, PIECES_F, WEIGHTS, ANGLES, MAIN = ("DehnCanon/Dehn2Local.lean", "Packets/Lemma2.lean", "Packets/Pieces.lean",
                                             "FacePyr/Weights.lean", "FacePyr/Angles.lean", "FacePyr/Main.lean")
+FILL = "FacePyr/Fill.lean"
 GEN = {"C": "FacePyr/GenPyrC.lean", "T": "FacePyr/GenPyrT.lean", "O": "FacePyr/GenPyrO.lean",
        "D": "Packets/GenPyrD.lean", "I": "Packets/GenPyrI.lean"}
 TILE = "⟨T.P, T.poly, T.nonempty_interior, T.cover, T.disjoint, T.locallyFinite⟩"
@@ -80,6 +81,20 @@ NEW_THMS = [("angles_independent", ANGLES, "exact FacePyr.angles_independent"),
              f"⟨ι, {TILE}, h1, h2⟩"),
             ("corollary1_pairs", MAIN, "obtain ⟨ι, T, h1, h2⟩ := h\n  exact FacePyr.corollary1_pairs k l hkl "
              f"⟨ι, {TILE}, h1, h2⟩")]
+
+
+def iff_proof(lib):
+    """Solution proof of `FillsSpace … ↔ …` from the library equivalence `lib` (the two tiling structures agree field
+    for field)."""
+    return (f"constructor\n  · rintro ⟨ι, T, h1, h2⟩\n    exact ({lib}).1 ⟨ι, {TILE}, h1, h2⟩\n  · intro h\n"
+            f"    obtain ⟨ι, T, h1, h2⟩ := ({lib}).2 h\n    exact ⟨ι, {TILE}, h1, h2⟩")
+
+
+FILL_THMS = [(n, FILL, f"obtain ⟨ι, T, h1, h2⟩ := FacePyr.{n}\n  exact ⟨ι, {TILE}, h1, h2⟩")
+             for n in ["fills_C", "fills_TO", "fills_CTO"]] + [
+    ("main_theorem", FILL, iff_proof("FacePyr.main_theorem U hU")),
+    ("corollary1_alone_iff", FILL, iff_proof("FacePyr.corollary1_alone_iff k")),
+    ("corollary1_pairs_iff", FILL, iff_proof("FacePyr.corollary1_pairs_iff k l hkl"))]
 VOL = {"VolA44Cleo": ("DictoNesting/Vol/A44Cleo.lean", ["sA", "sB"]),
        "VolA44Rhombo": ("DictoNesting/Vol/A44Rhombo.lean", ["sA", "sB"]),
        "VolA44Antonius": ("DictoNesting/Vol/A44Antonius.lean", ["sA", "sB", "sP"])}
@@ -142,20 +157,29 @@ its two sharp corners, the solid with the six corners `vᵢ` and `vᵢ + vⱼ`; 
    tiles occur; `main_theorem_only_if`: a non-empty `U` that fills space is `{C}`, `{T, O}` or `{C, T, O}`.
 10. Corollary 1 (the "only" halves): `corollary1_alone`, a face pyramid that fills space alone is the cube's;
    `corollary1_pairs`, two different face pyramids that fill space together are the tetrahedron's and the octahedron's.
+11. The "if" half. `FillsSpaceAt U c`: some tiling has every tile a congruent copy (the image under a rigid motion,
+   reflections allowed) of `c k • facePyr k` for some `k ∈ U`, one size for each kind, and uses every pyramid of `U`.
+   `fills_C`, `fills_TO`, `fills_CTO`: `{C}`, `{T, O}` and `{C, T, O}` fill space so, with the cube pyramid at size
+   1/2 (a cube of edge 1) and the tetrahedron and octahedron pyramids at sizes 1/2 and 1 (edge √2): six cube pyramids
+   make a cube; the octet of tetrahedra and octahedra cut from their centres; the octet below the plane `z = 0` and
+   unit cubes cut into cube pyramids above it. **Main theorem** `main_theorem`: a non-empty `U` fills space if and
+   only if `U` is `{C}`, `{T, O}` or `{C, T, O}`. **Corollary 1** `corollary1_alone_iff`, `corollary1_pairs_iff`: a
+   face pyramid fills space alone if and only if it is the cube's; two different ones fill space together if and only
+   if they are the tetrahedron's and the octahedron's.
 
-Not stated here: that `{C}`, `{T, O}` and `{C, T, O}` fill space (the "if" half of the main theorem and of
-Corollary 1), Corollary 2 (equal numbers), that the Cleo-Icos and Antonius, or the solids of Table 2, tile space.
+Not stated here: Corollary 2 (equal numbers), that the Cleo-Icos and Antonius, or the solids of Table 2, tile space.
 
 **Sources.** DICTO, *Aristotle's Pyramid* (paper #44, Part I of *The Centre Pyramids: from Plato to Kepler*), Zenodo,
-version 4, doi:10.5281/zenodo.23930107 (concept doi:10.5281/zenodo.23529497): main theorem (only if), Lemmas 1 and 2,
-Table 1, Corollaries 1 (only if) and 3, Table 2. The claim examined is Aristotle's
+version 4, doi:10.5281/zenodo.23930107 (concept doi:10.5281/zenodo.23529497): main theorem, Lemmas 1 and 2,
+Table 1, Corollaries 1 and 3, Table 2. The claim examined is Aristotle's
 (*On the Heavens* III.8, 306b): among solids only "the pyramid and the cube" fill space. The Cleo-Icos, Antonius,
 the Admiral Caps, the Dogstar and the icosahedral octet are DICTO's, with their names; Euclid's roof is Euclid's
 (*Elements* XIII.17); the dodecahedron–Dogstar tiling is G. W. Hart's (1996). Every definition and statement is copied
 character for character from the Lean library by `scripts/mk_challenge.py` (namespaces renamed, the qualifier
 `DehnCanon.Library.` dropped); the comment before each group names its file. The tiling, angle and similar-copy
 definitions and Lemma 1 come from DICTO's Dehn Canon and Dehn packets entries (PALOMAR-2026-11-20-000003,
-PALOMAR-2026-11-26-000007); the counting map follows DICTO's entry PALOMAR-2026-11-26-000029; the rational
+PALOMAR-2026-11-26-000007); the counting map and the tiling by unit cubes follow DICTO's entry PALOMAR-2026-11-26-000029;
+the octet is Maurolico's (1529); the rational
 independence of the angles is proved with Niven's theorem (Mathlib `niven`). The Lean code was written with Claude (Anthropic).
 -/'''
 
@@ -172,7 +196,7 @@ def build(solution):
     out = ["module", "", "public import Mathlib"]
     if solution:
         out += ["public import DictoNesting.Aristotle44", "public import Grp51.R052", "public import Rec078.Pyramids",
-                "public import FacePyr.Main"]
+                "public import FacePyr.Main", "public import FacePyr.Fill"]
     out += ["", "@[expose] public section", "", HEADER, "", "namespace AristotlesPyramid", ""]
     out += ["-- from ZPhi.lean", ""]
     for n in ["ZP", "ZV", "zpAdd", "zpMul", "zvSmul", "zvDot", "gold", "ev", "evV"]:
@@ -256,6 +280,10 @@ def build(solution):
     for n in ["facePyr", "FillsSpace"]:
         out += block(MAIN, n) + [""]
     for n, fname, proof in NEW_THMS:
+        out.append(f"-- from {fname.split('/')[-1]}")
+        thm(out, fname, n, None, solution, proof=proof)
+    out += ["-- from Fill.lean", ""] + block(FILL, "FillsSpaceAt") + [""]
+    for n, fname, proof in FILL_THMS:
         out.append(f"-- from {fname.split('/')[-1]}")
         thm(out, fname, n, None, solution, proof=proof)
     out += ["end AristotlesPyramid", ""]

@@ -36,7 +36,13 @@
     "AristotlesPyramid.main_theorem_b",
     "AristotlesPyramid.main_theorem_only_if",
     "AristotlesPyramid.corollary1_alone",
-    "AristotlesPyramid.corollary1_pairs"
+    "AristotlesPyramid.corollary1_pairs",
+    "AristotlesPyramid.fills_C",
+    "AristotlesPyramid.fills_TO",
+    "AristotlesPyramid.fills_CTO",
+    "AristotlesPyramid.main_theorem",
+    "AristotlesPyramid.corollary1_alone_iff",
+    "AristotlesPyramid.corollary1_pairs_iff"
   ],
   "definition_names": [],
   "permitted_axioms": [

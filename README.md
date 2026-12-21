@@ -2,11 +2,13 @@
 
 A Lean 4 / Mathlib formalisation of the exact results of **DICTO's paper *Aristotle's Pyramid*** (paper #44, Part I of
 *The Centre Pyramids: from Plato to Kepler*, Zenodo, version 4, DICTO DOI: 10.5281/zenodo.23930107; concept DOI
-10.5281/zenodo.23529497): the "only if" half of the **main theorem** (a non-empty set of the five face pyramids of
-the Platonic solids that fills space is `{C}`, `{T, O}` or `{C, T, O}`; in every tiling no tile is a dodecahedron or
-icosahedron pyramid, and tetrahedron pyramids occur exactly when octahedron pyramids do), **Lemma 1** (angles round an
-edge), **Lemma 2** (π, arccos(1/3), arccos(−1/√5), arccos(−√5/3) linearly independent over ℚ), the "only" halves of
-**Corollary 1**, **Table 1** (all dihedral angles of the five face pyramids, read from the solids), **Corollary 3**
+10.5281/zenodo.23529497): the **main theorem** (a non-empty set of the five face pyramids of the Platonic solids fills
+space if and only if it is `{C}`, `{T, O}` or `{C, T, O}`: in every tiling no tile is a dodecahedron or icosahedron
+pyramid, and tetrahedron pyramids occur exactly when octahedron pyramids do; and the three sets do fill space: six cube
+pyramids make a cube, the octet of tetrahedra and octahedra cut from their centres, and the octet below a plane with cube
+pyramids above it), **Lemma 1** (angles round an edge), **Lemma 2** (π, arccos(1/3), arccos(−1/√5), arccos(−√5/3)
+linearly independent over ℚ), **Corollary 1** (alone exactly the cube pyramid fills space; in pairs exactly the
+tetrahedron and octahedron pyramids), **Table 1** (all dihedral angles of the five face pyramids, read from the solids), **Corollary 3**
 (the golden rhombohedron is two Cleo-Icos and Antonius, with volumes 1 + 4 + 1 = 6 in units of the Cleo-Icos; Antonius
 is a trigonal antiprism with dihedral angles π − θ_I/2 and 108°) and the exact fractions of **Table 2**.
 
@@ -47,6 +49,11 @@ at its two sharp corners, the solid with the six corners `vᵢ` and `vᵢ + vⱼ
 | `main_theorem_b` | main theorem (b): in every such tiling, tetrahedron pyramids occur if and only if octahedron pyramids occur |
 | `main_theorem_only_if` | a non-empty set `U` of the five face pyramids with `FillsSpace U` is `{C}`, `{T, O}` or `{C, T, O}` |
 | `corollary1_alone`, `corollary1_pairs` | a face pyramid that fills space alone is the cube's; two different face pyramids that fill space together are the tetrahedron's and the octahedron's |
+| `fills_C` | `{C}` fills space: a tiling of ℝ³ whose tiles are all congruent copies of `(1/2) • pyrCSet` (six cube pyramids in each unit cube) |
+| `fills_TO` | `{T, O}` fills space: a tiling whose tiles are congruent copies of `(1/2) • pyrTSet` and `pyrOSet` (edge √2), both used (the octet cut from its centres) |
+| `fills_CTO` | `{C, T, O}` fills space: a tiling by congruent copies of `(1/2) • pyrCSet`, `(1/2) • pyrTSet` and `pyrOSet`, all three used (the octet below the plane `z = 0`, unit cubes cut into cube pyramids above it) |
+| `main_theorem` | **main theorem**: a non-empty set `U` of the five face pyramids satisfies `FillsSpace U` if and only if `U` is `{C}`, `{T, O}` or `{C, T, O}` |
+| `corollary1_alone_iff`, `corollary1_pairs_iff` | **Corollary 1**: a face pyramid fills space alone if and only if it is the cube's; two different face pyramids fill space together if and only if they are the tetrahedron's and the octahedron's |
 
 Tilings and angles are those of DICTO's Dehn Canon and Dehn packets developments. A convex polytope (`IsPoly`) is a
 bounded intersection of finitely many closed half-spaces; a tiling (`ConvexTiling`) covers ℝ³ with convex polytopes
@@ -55,7 +62,9 @@ A similar copy (`SimilarCopy`) is the image of a positive scaling under a rigid 
 angle is read from the set (`EdgeAngle`): at an edge point, 2π times the share of a small disc across the edge that
 lies in the solid. The five face pyramids `facePyr k` (0 cube, 1 tetrahedron, 2 octahedron, 3 dodecahedron, 4
 icosahedron) are solution sets with the apex at the centre and one face as base; `FillsSpace U` says that some tiling
-has every tile a similar copy of a pyramid of `U` and uses every pyramid of `U`.
+has every tile a similar copy of a pyramid of `U` and uses every pyramid of `U`. `FillsSpaceAt U c` asks more: every tile is a congruent copy (the image under a rigid
+motion, reflections allowed) of `c k • facePyr k` for some `k ∈ U`, one size for each kind; the three tilings are
+stated in this form, with the sizes `c = (1/2, 1/2, 1, ·, ·)`, and `main_theorem` uses `FillsSpace`.
 
 In `FacePyramids`, `dihedral P Q R S` is the angle along the line `PQ` between the half-planes through `R` and `S`
 (computed from the parts of `R − P` and `S − P` perpendicular to `Q − P`); each pyramid has its apex at the centre `0`
@@ -70,20 +79,22 @@ and one exact base face.
 | Table 2: the icosahedra take `(175 − 75√5)/12` in the icosahedral octet (F21) | `icosa_octet_density` |
 | Table 2 and §5: the dodecahedron is a cube with six of Euclid's roofs, the Dogstar the cube less six roofs; the dodecahedra take `(5 + √5)/8` | `dodeca_cube_roofs`, `dogstar_cube_roofs`, `dodeca_dogstar_density` |
 | Main theorem, "only if" ((a) no D or I tile; (b) T tiles if and only if O tiles; so `{C}`, `{T, O}` or `{C, T, O}`) | `main_theorem_a`, `main_theorem_b`, `main_theorem_only_if` |
+| Main theorem, "if" ("The three sets fill space": six cube pyramids make a cube; the octet cut from its centres; the octet below `z = 0`, cube pyramids above) | `fills_C`, `fills_TO`, `fills_CTO` |
+| Main theorem (the equivalence) | `main_theorem` |
 | Lemma 1 (angles round an edge) | `angles_round_an_edge` |
 | Lemma 2 (π, α, θ_D, θ_I linearly independent over ℚ) | `angles_independent` |
 | Table 1, every angle of each pyramid, read from the solid | `pyrC_angles`, `pyrT_angles`, `pyrO_angles`, `pyrD_angles`, `pyrI_angles` |
 | Corollary 1, "only" halves (alone only C; in pairs only T with O) | `corollary1_alone`, `corollary1_pairs` |
+| Corollary 1 (both halves, as equivalences) | `corollary1_alone_iff`, `corollary1_pairs_iff` |
 | Corollary 3: Antonius's angles `π − θ_I/2` and 108° | `antonius_angles` |
 
-Not formalised: the "if" half of the main theorem and of Corollary 1 (that `{C}`, `{T, O}` and `{C, T, O}` fill
-space: six cube pyramids make a cube, the octet cut from its centres, and the half-space construction), **Corollary 2**
-(equal numbers of T and O pyramids, an integral over the edges), and of Corollary 3 the counting-map remark and the
-lattice of golden rhombohedra. No tiling of space is constructed: the golden rhombohedron lattice, the icosahedral octet
-and the dodecahedron–Dogstar tiling enter only through volume ratios with the counts per cell written into the
-statements. That the exact data are the named solids is shown only as far as the statements go (the antiprism
+Not formalised: **Corollary 2** (equal numbers of T and O pyramids, an integral over the edges), and of Corollary 3
+the counting-map remark and the lattice of golden rhombohedra. The tilings constructed are the three of the main
+theorem; the golden rhombohedron lattice, the icosahedral octet and the dodecahedron–Dogstar tiling enter only through
+volume ratios with the counts per cell written into the statements. That the exact data are the named solids is shown only as far as the statements go (the antiprism
 structure, `D_face`, `I_face`, and the dihedral angles). The definition `FillsSpace` allows any sizes and any number
-of sizes, where the paper fixes finitely many sizes; for the "only if" half this makes the Lean statement stronger.
+of sizes, where the paper fixes finitely many sizes; for the "only if" half this makes the Lean statement stronger,
+and the "if" half is proved in the paper's form, one size for each kind (`FillsSpaceAt`).
 These limits are stated in `formalization.yaml` (`status`, `fidelity`) and in `CLAIMS.md`.
 
 ## Proof account
@@ -112,11 +123,29 @@ the term in `π`); by Lemma 1 a weight that is nonnegative on every angle occurr
 icosahedron pyramids; (0, 0, 3) and (0, 0, −3) give (b). The finite case analysis over the 31 non-empty sets is decided
 by the kernel (`decide`).
 
+The "if" half follows the paper's constructions. A general lemma (`FacePyr/Split.lean`, `ofSplit`, `splitTiling`): if
+the cells of a locally finite cover with disjoint interiors (for instance the tiles of a tiling) are each the union of
+finitely many convex polytopes with interior points and disjoint interiors, these pieces tile space; with it, similar
+copies of similar copies are similar copies (`similar_trans`) and similar copies of convex polytopes are convex
+polytopes (`similar_isPoly`). In the cube `[−1, 1]³` (`FacePyr/Fill.lean`) the six cube pyramids `refC j` (images of
+`pyrCSet` under coordinate permutations and the point reflection) cover the cube with disjoint interiors
+(`refC_union`, `refC_disj`: the coordinate of largest absolute value picks the pyramid); so do the regular tetrahedron of
+the four corners with an even number of minus signs, cut from its centre into its four face pyramids `refT s` (images of
+`pyrTSet` under the rotations by π about the axes), and the four octahedron pyramids `refO s` at the other corners
+(images of `(−1, −1, −1) + 2 • pyrOSet`, face pyramids of octahedra centred at those corners) (`refTO_union`: the least
+of `x+y+z, x−y−z, −x+y−z, −x−y+z` picks the piece). Each unit cube is `[−1, 1]³` halved and placed by a translation, or by
+the point reflection in its centre when `n₁ + n₂ + n₃` is even, so that the octahedron pyramids sit at the integer
+corners of odd coordinate sum: the octahedra centred at the points of odd coordinate sum and one tetrahedron in each
+unit cube, the octet cut from its centres, as in the paper. `pyrTiling kind` splits the unit-cube tiling (`cubeTiling`,
+as in DICTO's entry PALOMAR-2026-11-26-000029) cube by cube: every cube into cube pyramids gives `{C}`, every cube into
+tetrahedron and octahedron pyramids gives `{T, O}`, and the cubes with `n₃ ≥ 0` into cube pyramids, the others into
+tetrahedron and octahedron pyramids, gives `{C, T, O}`, the paper's half-space construction.
+
 ## Files
 
 | file | content |
 |---|---|
-| `Challenge.lean` | the definitions and the 35 statements, every proof `sorry`; imports only Mathlib |
+| `Challenge.lean` | the definitions and the 41 statements, every proof `sorry`; imports only Mathlib |
 | `Solution.lean` | the same text, each proof taken from the library |
 | `DictoNesting/Aristotle44.lean`, `DictoNesting/Vol/A44*.lean` | the Cleo-Icos, the rhombohedron, Antonius: data, fan certificates, volumes |
 | `Grp51/R052.lean` | Antonius a trigonal antiprism; the Table 2 ratios |
@@ -124,6 +153,8 @@ by the kernel (`decide`).
 | `DictoNesting/Vol/Mix057.lean` | the exact solids of Table 2 and their volumes |
 | `DictoNesting/*.lean`, `DehnCanon/*.lean`, `DictoHeptahedra/ZPhi.lean` | ℤ[φ] arithmetic, solution-set solids, convex hulls and extreme points, fan volumes |
 | `FacePyr/Main.lean` | the main theorem ("only if"), Corollary 1 ("only"), Lemma 1, Table 1 and Antonius's angles in the paper's notation |
+| `FacePyr/Split.lean` | general tools: splitting the tiles of a tiling into convex pieces gives a tiling; similar copies of similar copies and of convex polytopes; the tiling from inequalities |
+| `FacePyr/Fill.lean` | the "if" half: the cube cut into six cube pyramids, or into four tetrahedron and four octahedron pyramids; the unit-cube tiling; the three tilings; the main theorem and Corollary 1 as equivalences |
 | `FacePyr/Angles.lean` | Lemma 2; the dihedral angles of the five face pyramids and of Antonius, read from the sets |
 | `FacePyr/Weights.lean` | the counting map as a general tool: the ring bound in a tiling and `no_heavy_copy` |
 | `FacePyr/Gen*.lean` | exact edge data of the cube, tetrahedron and octahedron pyramids and of Antonius (generated) |
@@ -141,9 +172,11 @@ for character, with the namespaces renamed (`DictoHeptahedraProof`, `DehnCanon.L
 `DehnCanon/Dehn10Edges.lean` are those of DICTO's entry PALOMAR-2026-11-26-000007 (https://github.com/DICTOR-Master/dehn-packets-lean,
 commit `8bdd1e15f66e03959cd05438056da909762c7682`), unchanged except the import paths (`Packets.Canon.` → `DehnCanon.`);
 `FacePyr/Weights.lean` copies the weight and ring bound of DICTO's entry PALOMAR-2026-11-26-000029
-(`PlatonicFill/Fill.lean`).
+(`PlatonicFill/Fill.lean`); `FacePyr/Split.lean` copies `mkTiling` and its helpers from the same entry
+(`PlatonicFill/Positive.lean`), unchanged except that `lt_of_mem_interior_sol` is stated for every real inner product
+space, and `FacePyr/Fill.lean` builds the unit-cube tiling as that entry does.
 
-Toolchain `leanprover/lean4:v4.35.0-rc2`, Mathlib `v4.35.0-rc2`. The 35 theorems depend only on the axioms `propext`,
+Toolchain `leanprover/lean4:v4.35.0-rc2`, Mathlib `v4.35.0-rc2`. The 41 theorems depend only on the axioms `propext`,
 `Classical.choice` and `Quot.sound`. Neither `sorry` (outside `Challenge.lean`) nor `native_decide` is used. Every Lean
 file uses the module system.
 
@@ -173,8 +206,10 @@ C. Radin and L. Sadun (Discrete Comput. Geom. 22, 1999); the Lean proof goes thr
 *Irrational Numbers*, 1956; Mathlib `niven`) instead. Lemma 1 is the edge count behind Debrunner's theorem that a
 polyhedron which tiles space has Dehn invariant zero (Arch. Math. 35, 1980). DICTO's entry PALOMAR-2026-11-26-000029 v1
 (https://github.com/DICTOR-Master/platonic-fill-lean) treats the whole Platonic solids (no regular tetrahedron fills
-space alone); this entry takes its weight method (`FacePyr/Weights.lean`) and applies it to the face pyramids. The
-tilings, Lemma 1, the set-defined angles, the independence of π, α, β, γ and the dodecahedron and icosahedron pyramids
+space alone); this entry takes its weight method (`FacePyr/Weights.lean`) and applies it to the face pyramids, and its
+tiling from inequalities and unit-cube tiling (`FacePyr/Split.lean`, `FacePyr/Fill.lean`). The octet of regular
+tetrahedra and octahedra is Maurolico's (1529), as Lagarias and Zong recount; cutting it from its centres into face
+pyramids, and the half-space construction joining it to the cube pyramids, are the paper's. The tilings, Lemma 1, the set-defined angles, the independence of π, α, β, γ and the dodecahedron and icosahedron pyramids
 are from DICTO's entry PALOMAR-2026-11-26-000007 (https://github.com/DICTOR-Master/dehn-packets-lean), whose Lemma 2 is
 the Lemma 1 of this paper. The `DehnCanon` modules are from DICTO's entry PALOMAR-2026-11-20-000003
 (https://github.com/DICTOR-Master/dehn-canon-lean).
