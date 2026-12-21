@@ -3,14 +3,22 @@
 version: "v0.4"
 
 project:
-  name: "Aristotle's Pyramid: the Cleo-Icos, Antonius and the golden rhombohedron, Tables 1 and 2"
+  name: "Aristotle's Pyramid: which face pyramids fill space; the Cleo-Icos, Antonius and the golden rhombohedron"
   description: >-
     DICTO's paper "Aristotle's Pyramid" (paper #44) asks which face
     pyramids of the Platonic solids (the cone from the centre over one face)
     fill space, a reading of Aristotle's claim (On the Heavens III.8) that
     among solids only the pyramid and the cube fill space. This entry proves
-    in Lean the exact results of the paper that are computations on
-    explicit solids: Corollary 3's split of the prolate golden rhombohedron
+    in Lean the "only if" half of the paper's main theorem (in every tiling
+    of space by similar copies of face pyramids, not necessarily face to
+    face, no tile is a dodecahedron or icosahedron pyramid, and tetrahedron
+    pyramids occur exactly when octahedron pyramids do; so a non-empty set
+    that fills space is {C}, {T, O} or {C, T, O}), Lemma 1 (angles round an
+    edge of a tiling add up to 2 pi), Lemma 2 (pi, arccos(1/3),
+    arccos(-1/sqrt 5), arccos(-sqrt 5/3) linearly independent over Q), the
+    "only" halves of Corollary 1, all dihedral angles of the five face
+    pyramids and of Antonius read from the solids (pi - theta_I/2 and 108
+    degrees), and the exact computations on explicit solids: Corollary 3's split of the prolate golden rhombohedron
     into two Cleo-Icos (the icosahedron's face pyramid) and Antonius, with
     volumes in the ratio 1 : 4 : 6 (Cleo-Icos (3 + sqrt 5)/6, Antonius
     2(3 + sqrt 5)/3, rhombohedron 3 + sqrt 5) and Antonius a trigonal
@@ -23,9 +31,9 @@ project:
     six roofs, and one dodecahedron per two cubes takes (5 + sqrt 5)/8).
     Solids are the solution sets of exact face inequalities in Z[phi];
     volumes come from kernel-checked fan certificates (decide +kernel).
-    Not formalised: the paper's main theorem (the classification of the
-    sets of face pyramids that fill space), Lemmas 1 and 2, Corollaries 1
-    and 2, any tiling of space, and Antonius's own dihedral angles.
+    Not formalised: the "if" half of the main theorem and of Corollary 1
+    (that {C}, {T, O} and {C, T, O} fill space), Corollary 2, and any
+    tiling of space.
   authors:
     - name: "DICTO"
       orcid: "0009-0001-2620-2036"
@@ -48,7 +56,7 @@ sources:
         github: "DICTOR-Master"
     id: "doi:10.5281/zenodo.23930107"
     type: "paper"
-    location: "Zenodo, paper #44, version 4 (4 November 2026; concept DOI 10.5281/zenodo.23529497); Table 1, Corollary 3 and Table 2 (Sections 1, 3 and 5)"
+    location: "Zenodo, paper #44, version 4 (4 November 2026; concept DOI 10.5281/zenodo.23529497); main theorem, Lemmas 1 and 2, Table 1, Corollaries 1 and 3 and Table 2 (Sections 1, 2, 3 and 5)"
     relationship: "formalizes"
     note: >-
       Corollary 3 (the golden rhombohedron is two Cleo-Icos and Antonius;
@@ -61,10 +69,15 @@ sources:
       exact fractions are icosa_octet_density, dodeca_cube_roofs,
       dogstar_cube_roofs and dodeca_dogstar_density. The Cleo-Icos,
       Antonius, the Admiral Caps, the Dogstar and the icosahedral octet are
-      DICTO's, with their names; the question is DICTO's. Not formalised:
-      the main theorem, Lemmas 1 and 2, Corollaries 1 and 2, that the
-      solids tile space, Antonius's dihedral angles (pi - theta_I/2 and
-      108 degrees).
+      DICTO's, with their names; the question is DICTO's. The main
+      theorem's "only if" half is main_theorem_a, main_theorem_b and
+      main_theorem_only_if; Lemma 1 is angles_round_an_edge; Lemma 2 is
+      angles_independent; Corollary 1's "only" halves are corollary1_alone
+      and corollary1_pairs; Table 1 read from the solids is
+      pyrC_angles ... pyrI_angles; Antonius's angles are antonius_angles.
+      Not formalised: the "if" half of the main theorem and of Corollary
+      1, Corollary 2, the counting-map remark of Corollary 3, and that the
+      solids tile space.
     license: "CC-BY-SA-4.0"
     author_endorsement: "participated"
   - title: "On the Heavens (De Caelo), Book III, chapter 8"
@@ -108,6 +121,26 @@ sources:
     relationship: "background"
     note: "Cited only. The tiling by dodecahedra and Dogstars whose density (5 + sqrt 5)/8 is dodeca_dogstar_density."
     author_endorsement: "n/a"
+  - title: "On angles whose squared trigonometric functions are rational"
+    authors:
+      - "J. H. Conway"
+      - "C. Radin"
+      - "L. Sadun"
+    id: "arXiv:math-ph/9812019"
+    type: "paper"
+    location: "Discrete and Computational Geometry 22 (1999) 321-332"
+    relationship: "background"
+    note: "Cited only. The paper proves Lemma 2 with their Splitting Theorem; the Lean proof of angles_independent goes through Niven's theorem (Mathlib niven) and a field argument instead, from DICTO's Dehn packets entry."
+    author_endorsement: "n/a"
+  - title: "Irrational Numbers"
+    authors:
+      - "I. Niven"
+    id: "Niven, Irrational Numbers, Carus Mathematical Monographs 11 (1956)"
+    type: "book"
+    location: "Mathematical Association of America (1956); in Mathlib as Mathlib.NumberTheory.Niven"
+    relationship: "background"
+    note: "Used through Mathlib's niven in lemma3 (Packets/Angles.lean), on which angles_independent and the main theorem rest."
+    author_endorsement: "n/a"
   - title: "The FUJI Family"
     authors:
       - name: "DICTO"
@@ -132,39 +165,53 @@ sources:
     author_endorsement: "participated"
 
 related_formalizations:
+  - id: "https://github.com/DICTOR-Master/dehn-packets-lean"
+    relationship: "other"
+    note: >-
+      DICTO's entry PALOMAR-2026-11-26-000007 (commit
+      8bdd1e15f66e03959cd05438056da909762c7682). Its library modules
+      (Packets/: tilings by convex polytopes, the edge-angle sum lemma2,
+      similar copies, set-defined dihedral angles, lemma3, the dodecahedron
+      and icosahedron face pyramids GenPyrD and GenPyrI) are included here
+      unchanged except import paths; its lemma2 is this paper's Lemma 1,
+      stated here as angles_round_an_edge. Its theorems are not otherwise
+      used as statements here.
   - id: "https://github.com/DICTOR-Master/platonic-fill-lean"
     relationship: "other"
     note: >-
       DICTO's entry PALOMAR-2026-11-26-000029 v1 proves that no regular
       tetrahedron, octahedron, dodecahedron or icosahedron fills space alone
-      (Aristotle's error for the regular tetrahedron) and the related
-      mixture results, for the whole Platonic solids. This entry shares no
-      theorem with it: its statements are the volumes, the antiprism, the
-      face-pyramid angles and the Table 2 ratios of paper #44.
+      and the related mixture results, for the whole Platonic solids. This
+      entry copies its weight and ring bound (FacePyr/Weights.lean, from
+      PlatonicFill/Fill.lean) and applies them to the face pyramids; it
+      shares no theorem statement with it.
   - id: "https://github.com/DICTOR-Master/dehn-canon-lean"
     relationship: "other"
     note: >-
       DICTO's entry PALOMAR-2026-11-20-000003. This entry's library contains
-      modules of DehnCanon (the solution-set solid sol, R3, and the volume
-      machinery the fan certificates rest on); its theorems are not used as
-      statements here.
+      modules of DehnCanon (the solution-set solid sol, R3, the set-defined
+      angle, and the volume machinery the fan certificates rest on); its
+      theorems are not used as statements here.
 
 status:
   scope: >-
-    Formalised (Challenge, 22 theorems): cleo_volume, rhombo_volume,
-    antonius_volume, antonius_eq, rhombo_eq, antonius_antiprism (Corollary
-    3); FacePyramids.C/T/O/D/I_baseDihedral and _sideDihedral, D_face,
-    I_face (Table 1); icosa_octet_density, dodeca_cube_roofs,
+    Formalised (Challenge, 35 theorems): main_theorem_a, main_theorem_b,
+    main_theorem_only_if (the main theorem, "only if"); corollary1_alone,
+    corollary1_pairs (Corollary 1, "only"); angles_round_an_edge (Lemma 1);
+    angles_independent (Lemma 2); pyrC/T/O/D/I_angles (Table 1, every
+    dihedral angle of each face pyramid, read from the solid);
+    antonius_angles, cleo_volume, rhombo_volume, antonius_volume,
+    antonius_eq, rhombo_eq, antonius_antiprism (Corollary 3);
+    FacePyramids.C/T/O/D/I_baseDihedral and _sideDihedral, D_face, I_face
+    (Table 1 at one edge each); icosa_octet_density, dodeca_cube_roofs,
     dogstar_cube_roofs, dodeca_dogstar_density (Table 2). Not formalised:
-    the main theorem (a set of face pyramids fills space if and only if it
-    is {C}, {T, O} or {C, T, O}), Lemma 1 (angles round an edge), Lemma 2
-    (pi, alpha, theta_D, theta_I linearly independent over Q, from the
-    Splitting Theorem of Conway, Radin and Sadun), Corollaries 1 and 2, the
-    tilings (six cube pyramids, the octet cut from its centres, the golden
+    the "if" half of the main theorem and of Corollary 1 (that {C}, {T, O}
+    and {C, T, O} fill space), Corollary 2 (equal numbers), the
+    counting-map remark of Corollary 3, the tilings (six cube pyramids,
+    the octet cut from its centres, the half-space construction, the golden
     rhombohedron lattice, the icosahedral octet, the dodecahedron-Dogstar
-    tiling), Antonius's dihedral angles, and that the exact data are the
-    named solids beyond the facts stated (D_face, I_face; the antiprism
-    structure).
+    tiling), and that the exact data are the named solids beyond the facts
+    stated (D_face, I_face; the antiprism structure; the dihedral angles).
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -182,7 +229,7 @@ automation:
         and the comparator against Mathlib v4.35.0-rc2 on a Linux compute
         machine.
       cost:
-        wall_time: "library proofs 11 December 2026; entry packaging 22 December 2026"
+        wall_time: "library proofs 11 December 2026; entry packaging and the main theorem, Lemmas 1 and 2, Corollary 1 and the angles read from the solids 22 December 2026"
         spend_usd: "subscription-based"
         hardware: "local Linux machine"
       prompting_notes: >-
@@ -193,11 +240,19 @@ automation:
     DICTO posed the formalization and directed the work; every definition,
     statement and proof was written by the agent. The build was checked by a
     full recompilation and #print axioms (only propext, Classical.choice and
-    Quot.sound for all 22 theorems), and seven altered statements (Antonius
-    5 times the Cleo-Icos; the rhombohedron 7 times; every face of Antonius
-    through 4 corners; the rotation fixing a corner; density (5 - sqrt 5)/8;
-    the Cleo-Icos side angle 2 pi/3; the tetrahedron pyramid's base angle
-    arccos(1/3)) were each rejected. No independent human line-by-line audit
+    Quot.sound for all 35 theorems), and twenty altered statements were each
+    rejected: Antonius 5 times the Cleo-Icos; the rhombohedron 7 times;
+    every face of Antonius through 4 corners; the rotation fixing a corner;
+    density (5 - sqrt 5)/8; the Cleo-Icos side angle 2 pi/3; the
+    tetrahedron pyramid's base angle arccos(1/3); Lemma 2 with arccos(-1/3)
+    for theta_I; the cube pyramid's base angle pi/3; the tetrahedron
+    pyramid's base angle arccos(1/3) read from the set; the octahedron
+    pyramid's side angle 2 pi/3; the dodecahedron pyramid's side angle
+    2 pi/5; the Cleo-Icos's side angle 2 pi/3; Antonius's zigzag angle
+    2 pi/5; Lemma 1 with sum pi; (a) excluding the cube pyramid; (b) with
+    the dodecahedron pyramid for the octahedron's; the main theorem with
+    {C, I} for {C, T, O}; Corollary 1 alone giving the tetrahedron pyramid;
+    Corollary 1 pairs giving cube and octahedron. No independent human line-by-line audit
     of the Lean code has been made.
 
 fidelity:
@@ -217,7 +272,25 @@ fidelity:
     and two of edge 1/2 per octahedron and two tetrahedra, a tetrahedron as
     four Q'; one dodecahedron per two cubes); the tilings themselves are not
     stated. (4) Volumes are Lebesgue measure (MeasureTheory.volume) in R3 =
-    EuclideanSpace R (Fin 3).
+    EuclideanSpace R (Fin 3). (5) Filling space (FillsSpace): the paper
+    asks for congruent copies at finitely many fixed sizes; FillsSpace
+    allows similar copies of any sizes (SimilarCopy, reflections allowed),
+    so the "only if" statements are stronger than the paper's; main_theorem_a
+    and main_theorem_b also allow further tiles with dihedral angles
+    rational multiples of pi (RationalAngles). Tilings are by convex
+    polytopes with interior points, locally finite, not necessarily face to
+    face (ConvexTiling). (6) Dihedral angles are read from the sets
+    (EdgeAngle: 2 pi times the share of a small disc across an edge point
+    in the solid), so pyrC_angles ... antonius_angles cover every edge.
+    (7) Lemma 1 is stated in the form of the Dehn packets entry: each other
+    tile's angle is a dihedral angle of that tile at an edge point of its
+    own (or pi, or 2 pi); the paper's statement about all but finitely many
+    points of the edge is not stated. (8) Lemma 2 is proved through Niven's
+    theorem, not the Splitting Theorem of Conway, Radin and Sadun used in
+    the paper. (9) The face pyramids are fixed exact solids (pyrCSet,
+    pyrTSet, pyrOSet, pyrDSet, pyrISet), apex at the centre 0; that every
+    face pyramid of a regular solid is a similar copy of one of them is
+    the standard fact behind the reading, not proved.
 
 review:
   status: "self-assessed"
@@ -299,13 +372,53 @@ alignment:
       lean: "AristotlesPyramid.dodeca_dogstar_density"
       module: "Challenge"
       status: "proved"
-    - source: "#44, Main theorem, Lemmas 1 and 2, Corollaries 1 and 2"
+    - source: "#44, Main theorem (a): no dodecahedron or icosahedron pyramid in any tiling"
+      lean: "AristotlesPyramid.main_theorem_a"
+      module: "Challenge"
+      status: "proved"
+    - source: "#44, Main theorem (b): tetrahedron pyramids occur if and only if octahedron pyramids occur"
+      lean: "AristotlesPyramid.main_theorem_b"
+      module: "Challenge"
+      status: "proved"
+    - source: "#44, Main theorem (only if): a non-empty set that fills space is {C}, {T, O} or {C, T, O}"
+      lean: "AristotlesPyramid.main_theorem_only_if"
+      module: "Challenge"
+      status: "proved"
+    - source: "#44, Main theorem (if): {C}, {T, O} and {C, T, O} fill space"
       lean: "none"
       module: "none"
       status: "not formalized"
+    - source: "#44, Lemma 1 (angles round an edge)"
+      lean: "AristotlesPyramid.angles_round_an_edge"
+      module: "Challenge"
+      status: "proved"
+    - source: "#44, Lemma 2 (pi, alpha, theta_D, theta_I linearly independent over Q)"
+      lean: "AristotlesPyramid.angles_independent"
+      module: "Challenge"
+      status: "proved"
+    - source: "#44, Table 1 read from the solids (every dihedral angle of each face pyramid)"
+      lean: "AristotlesPyramid.pyrC_angles"
+      module: "Challenge"
+      status: "proved"
+      note: "With pyrT_angles, pyrO_angles, pyrD_angles, pyrI_angles."
+    - source: "#44, Corollary 1 (alone only C; in pairs only T with O), only-if halves"
+      lean: "AristotlesPyramid.corollary1_alone"
+      module: "Challenge"
+      status: "proved"
+      note: "With corollary1_pairs. That {C} and {T, O} fill space is not formalized."
+    - source: "#44, Corollary 2 (equal numbers)"
+      lean: "none"
+      module: "none"
+      status: "not formalized"
+    - source: "#44, Corollary 3 (Antonius's dihedral angles pi - theta_I/2 and 108 degrees)"
+      lean: "AristotlesPyramid.antonius_angles"
+      module: "Challenge"
+      status: "proved"
 
 acknowledgements: >-
-  Mathlib and the Lean FRO toolchain; the Palomar template. Aristotle, whose
+  Mathlib and the Lean FRO toolchain; the Palomar template. I. Niven for the
+  theorem behind Lemma 2's proof here; J. H. Conway, C. Radin and L. Sadun
+  for the paper's proof of Lemma 2. Aristotle, whose
   claim in On the Heavens III.8 the paper examines; J. C. Lagarias and C.
   Zong for its history; Euclid for the roofs of the dodecahedron; G. W. Hart
   for the dodecahedron-Dogstar tiling.

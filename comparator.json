@@ -23,7 +23,20 @@
     "AristotlesPyramid.FacePyramids.D_sideDihedral",
     "AristotlesPyramid.FacePyramids.I_face",
     "AristotlesPyramid.FacePyramids.I_baseDihedral",
-    "AristotlesPyramid.FacePyramids.I_sideDihedral"
+    "AristotlesPyramid.FacePyramids.I_sideDihedral",
+    "AristotlesPyramid.angles_independent",
+    "AristotlesPyramid.angles_round_an_edge",
+    "AristotlesPyramid.pyrC_angles",
+    "AristotlesPyramid.pyrT_angles",
+    "AristotlesPyramid.pyrO_angles",
+    "AristotlesPyramid.pyrD_angles",
+    "AristotlesPyramid.pyrI_angles",
+    "AristotlesPyramid.antonius_angles",
+    "AristotlesPyramid.main_theorem_a",
+    "AristotlesPyramid.main_theorem_b",
+    "AristotlesPyramid.main_theorem_only_if",
+    "AristotlesPyramid.corollary1_alone",
+    "AristotlesPyramid.corollary1_pairs"
   ],
   "definition_names": [],
   "permitted_axioms": [

@@ -1,6 +1,6 @@
 name = "AristotlesPyramid"
 version = "0.1.0"
-defaultTargets = ["DictoHeptahedra", "DehnCanon", "DictoNesting", "Grp51", "Rec078", "Challenge", "Solution"]
+defaultTargets = ["DictoHeptahedra", "DehnCanon", "DictoNesting", "Grp51", "Rec078", "Packets", "FacePyr", "Challenge", "Solution"]
 
 [[require]]
 name = "mathlib"
@@ -26,6 +26,14 @@ globs = ["Grp51.R052"]
 [[lean_lib]]
 name = "Rec078"
 globs = ["Rec078.Pyramids"]
+
+[[lean_lib]]
+name = "Packets"
+globs = ["Packets.+"]
+
+[[lean_lib]]
+name = "FacePyr"
+globs = ["FacePyr.+"]
 
 [[lean_lib]]
 name = "Challenge"

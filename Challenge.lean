@@ -5,7 +5,7 @@ public import Mathlib
 @[expose] public section
 
 /-!
-# Aristotle's Pyramid: Cleo-Icos, Antonius and golden rhombohedron 1 : 4 : 6, Antonius an antiprism, Tables 1 and 2
+# Aristotle's Pyramid: which face pyramids fill space; Cleo-Icos, Antonius and golden rhombohedron 1 : 4 : 6; Tables 1, 2
 
 **Informal statement.** Exact numbers `a + bφ` (`φ = gold`, the golden ratio) are pairs of integers (`ZP`, `ev`), exact
 vectors triples of them (`ZV`, `evV`); `sol a b` is the solid `{x | ⟪a i, x⟫ ≤ b i for all i}` in ℝ³ (`R3`), and
@@ -35,18 +35,40 @@ its two sharp corners, the solid with the six corners `vᵢ` and `vᵢ + vⱼ`; 
    pyramids `Q′`) take `(175 − 75√5)/12` of the octet cell; `dodeca_cube_roofs`, `dogstar_cube_roofs`: the
    dodecahedron of edge 1 has the volume of the cube of edge `φ` and six of Euclid's roofs, the Dogstar the cube less
    six roofs; `dodeca_dogstar_density`: one dodecahedron per two cubes takes `(5 + √5)/8`.
+6. Lemma 2, `angles_independent`: `π`, `arccos(1/3)`, `arccos(−1/√5)`, `arccos(−√5/3)` are linearly independent over ℚ.
+7. Dihedral angles read from the set (as in DICTO's Dehn Canon): a convex polytope is a bounded intersection of finitely
+   many closed half-spaces (`IsPoly`); at `x` the directions staying in `P` form a cone (`tcone`); where the directions
+   `v` with `v`, `−v` both in it span a line (`linSpace`), the angle is 2π times the share of the unit disc of the
+   orthogonal plane in the cone (`wedgeAngle`); `EdgeAngle P θ` says `θ` occurs so. The five face pyramids are the
+   solution sets `pyrCSet`, `pyrTSet`, `pyrOSet`, `pyrDSet`, `pyrISet` (apex at the centre, one face as base; exact in
+   ℚ(√5)). `pyrC_angles` … `pyrI_angles` (Table 1): the dihedral angles of each pyramid are exactly its two values;
+   `antonius_angles` (Corollary 3): those of Antonius are `π − arccos(−√5/3)/2` and `3π/5` (108°).
+8. Lemma 1, `angles_round_an_edge`: in a tiling of ℝ³ by convex polytopes (`ConvexTiling`: interior points, covering,
+   disjoint interiors, locally finite; not necessarily face to face), round a point of an edge of a tile the angles
+   of finitely many tiles add up to `2π`, each a dihedral angle of its tile, `π` or `2π`.
+9. Main theorem. A tile is a similar copy (`SimilarCopy`: a positive scaling followed by a rigid motion, reflections
+   allowed) of one of `facePyr k` (0 cube, 1 tetrahedron, 2 octahedron, 3 dodecahedron, 4 icosahedron);
+   `FillsSpace U`: some tiling has every tile a copy of a pyramid of `U` and uses every pyramid of `U`.
+   `main_theorem_a`, `main_theorem_b`: in every tiling by copies of face pyramids (and convex pieces whose dihedral
+   angles are rational multiples of π, `RationalAngles`), no tile is a D or an I, and T tiles occur if and only if O
+   tiles occur; `main_theorem_only_if`: a non-empty `U` that fills space is `{C}`, `{T, O}` or `{C, T, O}`.
+10. Corollary 1 (the "only" halves): `corollary1_alone`, a face pyramid that fills space alone is the cube's;
+   `corollary1_pairs`, two different face pyramids that fill space together are the tetrahedron's and the octahedron's.
 
-Not stated here: the paper's main theorem (which sets of face pyramids fill space), its Lemmas 1 and 2 and
-Corollaries 1 and 2; that the Cleo-Icos and Antonius, or the solids of Table 2, tile space; Antonius's own dihedral
-angles.
+Not stated here: that `{C}`, `{T, O}` and `{C, T, O}` fill space (the "if" half of the main theorem and of
+Corollary 1), Corollary 2 (equal numbers), that the Cleo-Icos and Antonius, or the solids of Table 2, tile space.
 
 **Sources.** DICTO, *Aristotle's Pyramid* (paper #44, Part I of *The Centre Pyramids: from Plato to Kepler*), Zenodo,
-version 4, doi:10.5281/zenodo.23930107 (concept doi:10.5281/zenodo.23529497): Table 1, Corollary 3, Table 2. The claim examined is Aristotle's
+version 4, doi:10.5281/zenodo.23930107 (concept doi:10.5281/zenodo.23529497): main theorem (only if), Lemmas 1 and 2,
+Table 1, Corollaries 1 (only if) and 3, Table 2. The claim examined is Aristotle's
 (*On the Heavens* III.8, 306b): among solids only "the pyramid and the cube" fill space. The Cleo-Icos, Antonius,
 the Admiral Caps, the Dogstar and the icosahedral octet are DICTO's, with their names; Euclid's roof is Euclid's
 (*Elements* XIII.17); the dodecahedron–Dogstar tiling is G. W. Hart's (1996). Every definition and statement is copied
-character for character from the Lean library by `scripts/mk_challenge.py` (namespaces renamed); the comment before
-each group names its file. The Lean code was written with Claude (Anthropic).
+character for character from the Lean library by `scripts/mk_challenge.py` (namespaces renamed, the qualifier
+`DehnCanon.Library.` dropped); the comment before each group names its file. The tiling, angle and similar-copy
+definitions and Lemma 1 come from DICTO's Dehn Canon and Dehn packets entries (PALOMAR-2026-11-20-000003,
+PALOMAR-2026-11-26-000007); the counting map follows DICTO's entry PALOMAR-2026-11-26-000029; the rational
+independence of the angles is proved with Niven's theorem (Mathlib `niven`). The Lean code was written with Claude (Anthropic).
 -/
 
 namespace AristotlesPyramid
@@ -415,3 +437,227 @@ theorem I_sideDihedral : dihedral 0 iP iQ iQ' = 2 * π / 5 := by
   sorry
 
 end AristotlesPyramid.FacePyramids
+
+namespace AristotlesPyramid
+
+open Set MeasureTheory Module
+open scoped RealInnerProductSpace Real Pointwise
+
+-- from Dehn2Poly.lean
+section
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+
+/-- A convex polytope: a bounded intersection of finitely many closed half-spaces. -/
+def IsPoly (P : Set E) : Prop :=
+  Bornology.IsBounded P ∧ ∃ (ι : Type) (_ : Fintype ι) (a : ι → E) (b : ι → ℝ), P = sol a b
+
+end
+
+-- from Dehn2Local.lean
+section
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+  [MeasurableSpace E] [BorelSpace E]
+
+/-- The cone of directions that stay in `P` near the point `x` of `P` (empty when `x ∉ P`). -/
+def tcone (P : Set E) (x : E) : Set E := {v | x ∈ P ∧ ∃ t : ℝ, 0 < t ∧ x + t • v ∈ P}
+
+/-- The span of the directions `v` of a cone for which `-v` is in the cone too. -/
+def linSpace (T : Set E) : Submodule ℝ E := Submodule.span ℝ {v | v ∈ T ∧ -v ∈ T}
+
+/-- The part of the cone `T` inside the open unit disc of the space perpendicular to `K`. -/
+def wedgeSet (T : Set E) (K : Submodule ℝ E) : Set Kᗮ := {w | (w : E) ∈ T ∧ ‖w‖ < 1}
+
+/-- The angle of the cone `T` around the line `K`: 2π × area(T ∩ unit disc of Kᗮ) / area(unit disc of Kᗮ). -/
+noncomputable def wedgeAngle (T : Set E) (K : Submodule ℝ E) : ℝ :=
+  2 * Real.pi * ((volume (wedgeSet T K)).toReal / (volume (Metric.ball (0 : Kᗮ) 1)).toReal)
+
+end
+
+-- from Lemma2.lean
+
+/-- **A tiling of space by convex polytopes.** -/
+structure ConvexTiling (ι : Type*) (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E] where
+  /-- The tiles. -/
+  P : ι → Set E
+  poly : ∀ i, IsPoly (P i)
+  nonempty_interior : ∀ i, (interior (P i)).Nonempty
+  cover : ∀ x, ∃ i, x ∈ P i
+  disjoint : Pairwise fun i j => Disjoint (interior (P i)) (interior (P j))
+  locallyFinite : LocallyFinite P
+
+section
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+  [MeasurableSpace E] [BorelSpace E] [Fact (finrank ℝ E = 3)]
+
+/-- `θ` is a dihedral angle of `P`, read from the set at an edge point. -/
+def EdgeAngle (P : Set E) (θ : ℝ) : Prop :=
+  ∃ x ∈ P, finrank ℝ (linSpace (tcone P x)) = 1 ∧ wedgeAngle (tcone P x) (linSpace (tcone P x)) = θ
+
+end
+
+-- from Pieces.lean
+section
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+  [MeasurableSpace E] [BorelSpace E]
+
+/-- `Q` is a similar copy of `S`: the image of a positive scaling of `S` under a rigid motion (reflections
+allowed). -/
+def SimilarCopy (Q S : Set E) : Prop := ∃ (g : E ≃ᵃⁱ[ℝ] E) (c : ℝ), 0 < c ∧ Q = g '' (c • S)
+
+end
+
+-- from Weights.lean
+
+/-- A convex piece whose dihedral angles, read from the set, are nonnegative rational multiples of π. -/
+def RationalAngles (P : Set R3) : Prop := ∀ θ, EdgeAngle P θ → ∃ q : ℚ, 0 ≤ q ∧ θ = q * π
+
+-- from GenPyrC.lean
+/-- Outward face normals. -/
+noncomputable def pyrCN : Fin 5 → R3 :=
+  ![!₂[1, 0, 0], !₂[(-2), 2, 0], !₂[(-2), 0, 2], !₂[(-2), 0, (-2)],
+    !₂[(-2), (-2), 0]]
+/-- Offsets. -/
+noncomputable def pyrCB : Fin 5 → ℝ := ![1, 0, 0, 0, 0]
+/-- The solid. -/
+def pyrCSet : Set R3 := sol pyrCN pyrCB
+
+-- from GenPyrT.lean
+/-- Outward face normals. -/
+noncomputable def pyrTN : Fin 4 → R3 :=
+  ![!₂[(-1), (-1), (-1)], !₂[2, 2, 0], !₂[2, 0, 2], !₂[0, 2, 2]]
+/-- Offsets. -/
+noncomputable def pyrTB : Fin 4 → ℝ := ![1, 0, 0, 0]
+/-- The solid. -/
+def pyrTSet : Set R3 := sol pyrTN pyrTB
+
+-- from GenPyrO.lean
+/-- Outward face normals. -/
+noncomputable def pyrON : Fin 4 → R3 :=
+  ![!₂[1, 1, 1], !₂[0, 0, (-1)], !₂[0, (-1), 0], !₂[(-1), 0, 0]]
+/-- Offsets. -/
+noncomputable def pyrOB : Fin 4 → ℝ := ![1, 0, 0, 0]
+/-- The solid. -/
+def pyrOSet : Set R3 := sol pyrON pyrOB
+
+-- from GenPyrD.lean
+/-- Outward face normals. -/
+noncomputable def pyrDN : Fin 6 → R3 :=
+  ![!₂[0, 2, (1 + √5)], !₂[4, (-2 + 2 * √5), (-2 - 2 * √5)], !₂[(2 + 2 * √5), (-4), (2 - 2 * √5)], !₂[(-4), (-2 + 2 * √5), (-2 - 2 * √5)],
+    !₂[(-2 - 2 * √5), (-4), (2 - 2 * √5)], !₂[0, (-8), 0]]
+/-- Offsets. -/
+noncomputable def pyrDB : Fin 6 → ℝ := ![(6 + 2 * √5), 0, 0, 0, 0, 0]
+/-- The solid. -/
+def pyrDSet : Set R3 := sol pyrDN pyrDB
+
+-- from GenPyrI.lean
+/-- Outward face normals. -/
+noncomputable def pyrIN : Fin 4 → R3 :=
+  ![!₂[2, 2, 2], !₂[(-4), (-6 - 2 * √5), (2 + 2 * √5)], !₂[(-6 - 2 * √5), (2 + 2 * √5), (-4)], !₂[(2 + 2 * √5), (-4), (-6 - 2 * √5)]]
+/-- Offsets. -/
+noncomputable def pyrIB : Fin 4 → ℝ := ![(6 + 2 * √5), 0, 0, 0]
+/-- The solid. -/
+def pyrISet : Set R3 := sol pyrIN pyrIB
+
+-- from Main.lean
+
+/-- The five face pyramids: 0 cube, 1 tetrahedron, 2 octahedron, 3 dodecahedron, 4 icosahedron (the Cleo-Icos). -/
+def facePyr : Fin 5 → Set R3 := ![pyrCSet, pyrTSet, pyrOSet, pyrDSet, pyrISet]
+
+/-- A set `U` of face pyramids fills space: some tiling of 3-space by convex polytopes has every tile a similar
+copy of a pyramid of `U`, and uses every pyramid of `U`. -/
+def FillsSpace (U : Finset (Fin 5)) : Prop :=
+  ∃ (ι : Type) (T : ConvexTiling ι R3), (∀ i, ∃ k ∈ U, SimilarCopy (T.P i) (facePyr k)) ∧
+    ∀ k ∈ U, ∃ i, SimilarCopy (T.P i) (facePyr k)
+
+-- from Angles.lean
+/-- **Lemma 2 of the paper.** `π`, `α = arccos (1/3)`, `θ_D = arccos (−1/√5)` and `θ_I = arccos (−√5/3)` are
+linearly independent over ℚ. -/
+theorem angles_independent : LinearIndependent ℚ
+    ![Real.pi, Real.arccos (1 / 3), Real.arccos (-1 / √5), Real.arccos (-√5 / 3)] := by
+  sorry
+
+-- from Main.lean
+/-- **Lemma 1 of the paper (angles round an edge).** In a tiling of 3-space by convex polytopes, at a point `x` of
+an edge of a tile (the directions staying in the tile with their opposites span a line), there are finitely many
+tiles `J`, containing the tile, with angles `ω j` adding up to `2π`, where the tile's own angle is its wedge angle
+at `x` and each other angle is a dihedral angle of that tile (its wedge angle at a point of an edge), `π` (a tile
+with `x` inside a face) or `2π`. -/
+theorem angles_round_an_edge {ι : Type*} (T : ConvexTiling ι R3) {i : ι} {x : R3} (hx : x ∈ T.P i)
+    (h1 : finrank ℝ (linSpace (tcone (T.P i) x)) = 1) :
+    ∃ (J : Finset ι) (ω : ι → ℝ), i ∈ J ∧
+      ω i = wedgeAngle (tcone (T.P i) x) (linSpace (tcone (T.P i) x)) ∧
+      (∀ j ∈ J, (∃ y ∈ T.P j, finrank ℝ (linSpace (tcone (T.P j) y)) = 1 ∧
+          ω j = wedgeAngle (tcone (T.P j) y) (linSpace (tcone (T.P j) y))) ∨
+        ω j = Real.pi ∨ ω j = 2 * Real.pi) ∧
+      ∑ j ∈ J, ω j = 2 * Real.pi := by
+  sorry
+
+-- from Main.lean
+/-- **Table 1, cube pyramid**: its dihedral angles, read from the set, are `π/4` and `2π/3`. -/
+theorem pyrC_angles (θ : ℝ) : EdgeAngle pyrCSet θ ↔ θ = Real.pi / 4 ∨ θ = 2 * Real.pi / 3 := by
+  sorry
+
+-- from Main.lean
+/-- **Table 1, tetrahedron pyramid**: `arccos (1/3) / 2` and `2π/3`. -/
+theorem pyrT_angles (θ : ℝ) : EdgeAngle pyrTSet θ ↔ θ = Real.arccos (1 / 3) / 2 ∨ θ = 2 * Real.pi / 3 := by
+  sorry
+
+-- from Main.lean
+/-- **Table 1, octahedron pyramid**: `(π − arccos (1/3)) / 2` and `π/2`. -/
+theorem pyrO_angles (θ : ℝ) :
+    EdgeAngle pyrOSet θ ↔ θ = (Real.pi - Real.arccos (1 / 3)) / 2 ∨ θ = Real.pi / 2 := by
+  sorry
+
+-- from Main.lean
+/-- **Table 1, dodecahedron pyramid**: `arccos (−1/√5) / 2` and `2π/3`. -/
+theorem pyrD_angles (θ : ℝ) : EdgeAngle pyrDSet θ ↔ θ = Real.arccos (-1 / √5) / 2 ∨ θ = 2 * Real.pi / 3 := by
+  sorry
+
+-- from Main.lean
+/-- **Table 1, icosahedron pyramid (the Cleo-Icos)**: `arccos (−√5/3) / 2` and `2π/5`. -/
+theorem pyrI_angles (θ : ℝ) : EdgeAngle pyrISet θ ↔ θ = Real.arccos (-√5 / 3) / 2 ∨ θ = 2 * Real.pi / 5 := by
+  sorry
+
+-- from Main.lean
+/-- **Antonius's dihedral angles** (Corollary 3): `π − θ_I/2` along its triangle edges, with
+`θ_I = arccos (−√5/3)`, and `3π/5` (108°) along its zigzag edges. -/
+theorem antonius_angles (θ : ℝ) :
+    EdgeAngle Antonius θ ↔ θ = Real.pi - Real.arccos (-√5 / 3) / 2 ∨ θ = 3 * Real.pi / 5 := by
+  sorry
+
+-- from Main.lean
+/-- **Main theorem (a).** In every tiling of 3-space by similar copies of the five face pyramids (and convex
+pieces whose dihedral angles are rational multiples of π), no tile is a dodecahedron or an icosahedron pyramid. -/
+theorem main_theorem_a {ι : Type*} (T : ConvexTiling ι R3)
+    (hk : ∀ i, (∃ k, SimilarCopy (T.P i) (facePyr k)) ∨ RationalAngles (T.P i)) (i : ι) :
+    ¬ SimilarCopy (T.P i) pyrDSet ∧ ¬ SimilarCopy (T.P i) pyrISet := by
+  sorry
+
+-- from Main.lean
+/-- **Main theorem (b).** In every such tiling, tetrahedron pyramids occur if and only if octahedron pyramids
+occur. -/
+theorem main_theorem_b {ι : Type*} (T : ConvexTiling ι R3)
+    (hk : ∀ i, (∃ k, SimilarCopy (T.P i) (facePyr k)) ∨ RationalAngles (T.P i)) :
+    (∃ i, SimilarCopy (T.P i) pyrTSet) ↔ (∃ i, SimilarCopy (T.P i) pyrOSet) := by
+  sorry
+
+-- from Main.lean
+/-- **Main theorem, "only if".** A non-empty set of the five face pyramids that fills space is `{C}`, `{T, O}` or
+`{C, T, O}` (0 cube, 1 tetrahedron, 2 octahedron). -/
+theorem main_theorem_only_if (U : Finset (Fin 5)) (hU : U.Nonempty) (h : FillsSpace U) :
+    U = {0} ∨ U = {1, 2} ∨ U = {0, 1, 2} := by
+  sorry
+
+-- from Main.lean
+/-- **Corollary 1, alone.** A single face pyramid that fills space alone is the cube's. -/
+theorem corollary1_alone (k : Fin 5) (h : FillsSpace {k}) : k = 0 := by
+  sorry
+
+-- from Main.lean
+/-- **Corollary 1, pairs.** Two different face pyramids that fill space together are the tetrahedron's and the
+octahedron's. -/
+theorem corollary1_pairs (k l : Fin 5) (hkl : k ≠ l) (h : FillsSpace {k, l}) :
+    ({k, l} : Finset (Fin 5)) = {1, 2} := by
+  sorry
+
+end AristotlesPyramid

@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Write Challenge.lean and Solution.lean from the Lean library (DictoHeptahedra/, DehnCanon/, DictoNesting/, Grp51/,
-Rec078/).
+Rec078/, Packets/, FacePyr/).
 
 Every definition and every theorem statement is copied character for character from the library file named in the
 comment before its group. The library namespaces DictoHeptahedraProof, DehnCanon.Library, DictoNesting,
 DictoNesting.Aristotle44 and Grp51.R052 become AristotlesPyramid (DictoNesting.VolA44Cleo and so on become
 AristotlesPyramid.VolA44Cleo, DictoNesting.Mix057 becomes AristotlesPyramid.Mix057), and Rec078 becomes
-AristotlesPyramid.FacePyramids; the one line `open DictoNesting.VolA44Antonius in` before `antonius_antiprism` becomes
+AristotlesPyramid.FacePyramids; the definitions and theorems of Packets/ and FacePyr/ (namespaces Packets,
+PacketsGen, FacePyr) go into AristotlesPyramid with the qualifier `DehnCanon.Library.` dropped; the one line `open DictoNesting.VolA44Antonius in` before `antonius_antiprism` becomes
 `open AristotlesPyramid.VolA44Antonius in`. Challenge.lean proves nothing (each proof is `sorry`); Solution.lean is the
 same text with each proof taken from the library.
 Run from the repository root: python3 scripts/mk_challenge.py
@@ -28,7 +29,7 @@ def block(fname, name, ns=None):
     if ns is not None:
         lo = lines.index(f"namespace {ns}")
         hi = lines.index(f"end {ns}", lo)
-    pat = re.compile(r"^(noncomputable )?(def|abbrev|theorem|lemma) " + re.escape(name) + r"[ :{(]")
+    pat = re.compile(r"^(noncomputable )?(def|abbrev|theorem|lemma|structure) " + re.escape(name) + r"[ :{(]")
     for i in range(lo, hi):
         if pat.match(lines[i]):
             start = i
@@ -41,7 +42,7 @@ def block(fname, name, ns=None):
             end = i + 1
             while end < hi and lines[end].strip() != "" and not lines[end].startswith(STOPS):
                 end += 1
-            return lines[start:end]
+            return [ln.replace("DehnCanon.Library.", "") for ln in lines[start:end]]
     raise SystemExit(f"{name} not found in {fname}")
 
 
@@ -58,6 +59,27 @@ ZPHI, R3F, POLY, BRIDGE, GROWTH = ("DictoHeptahedra/ZPhi.lean", "DehnCanon/Dehn2
                                    "DictoNesting/DehnBridge.lean", "DictoNesting/Growth.lean")
 A44, MIX, R052, PYR = ("DictoNesting/Aristotle44.lean", "DictoNesting/Vol/Mix057.lean", "Grp51/R052.lean",
                        "Rec078/Pyramids.lean")
+LOCAL, LEM2, PIECES_F, WEIGHTS, ANGLES, MAIN = ("DehnCanon/Dehn2Local.lean", "Packets/Lemma2.lean", "Packets/Pieces.lean",
+                                            "FacePyr/Weights.lean", "FacePyr/Angles.lean", "FacePyr/Main.lean")
+GEN = {"C": "FacePyr/GenPyrC.lean", "T": "FacePyr/GenPyrT.lean", "O": "FacePyr/GenPyrO.lean",
+       "D": "Packets/GenPyrD.lean", "I": "Packets/GenPyrI.lean"}
+TILE = "⟨T.P, T.poly, T.nonempty_interior, T.cover, T.disjoint, T.locallyFinite⟩"
+NEW_THMS = [("angles_independent", ANGLES, "exact FacePyr.angles_independent"),
+            ("angles_round_an_edge", MAIN, f"exact FacePyr.angles_round_an_edge {TILE} hx h1"),
+            ("pyrC_angles", MAIN, "exact FacePyr.pyrC_angles θ"),
+            ("pyrT_angles", MAIN, "exact FacePyr.pyrT_angles θ"),
+            ("pyrO_angles", MAIN, "exact FacePyr.pyrO_angles θ"),
+            ("pyrD_angles", MAIN, "exact FacePyr.pyrD_angles θ"),
+            ("pyrI_angles", MAIN, "exact FacePyr.pyrI_angles θ"),
+            ("antonius_angles", MAIN, "exact FacePyr.antonius_angles θ"),
+            ("main_theorem_a", MAIN, f"exact FacePyr.main_theorem_a {TILE} hk i"),
+            ("main_theorem_b", MAIN, f"exact FacePyr.main_theorem_b {TILE} hk"),
+            ("main_theorem_only_if", MAIN, "obtain ⟨ι, T, h1, h2⟩ := h\n  exact FacePyr.main_theorem_only_if U hU "
+             f"⟨ι, {TILE}, h1, h2⟩"),
+            ("corollary1_alone", MAIN, "obtain ⟨ι, T, h1, h2⟩ := h\n  exact FacePyr.corollary1_alone k "
+             f"⟨ι, {TILE}, h1, h2⟩"),
+            ("corollary1_pairs", MAIN, "obtain ⟨ι, T, h1, h2⟩ := h\n  exact FacePyr.corollary1_pairs k l hkl "
+             f"⟨ι, {TILE}, h1, h2⟩")]
 VOL = {"VolA44Cleo": ("DictoNesting/Vol/A44Cleo.lean", ["sA", "sB"]),
        "VolA44Rhombo": ("DictoNesting/Vol/A44Rhombo.lean", ["sA", "sB"]),
        "VolA44Antonius": ("DictoNesting/Vol/A44Antonius.lean", ["sA", "sB", "sP"])}
@@ -71,7 +93,7 @@ PYR_THMS = ["C_baseDihedral", "C_sideDihedral", "T_baseDihedral", "T_sideDihedra
             "I_sideDihedral"]
 
 HEADER = '''/-!
-# Aristotle's Pyramid: Cleo-Icos, Antonius and golden rhombohedron 1 : 4 : 6, Antonius an antiprism, Tables 1 and 2
+# Aristotle's Pyramid: which face pyramids fill space; Cleo-Icos, Antonius and golden rhombohedron 1 : 4 : 6; Tables 1, 2
 
 **Informal statement.** Exact numbers `a + bφ` (`φ = gold`, the golden ratio) are pairs of integers (`ZP`, `ev`), exact
 vectors triples of them (`ZV`, `evV`); `sol a b` is the solid `{x | ⟪a i, x⟫ ≤ b i for all i}` in ℝ³ (`R3`), and
@@ -101,33 +123,56 @@ its two sharp corners, the solid with the six corners `vᵢ` and `vᵢ + vⱼ`; 
    pyramids `Q′`) take `(175 − 75√5)/12` of the octet cell; `dodeca_cube_roofs`, `dogstar_cube_roofs`: the
    dodecahedron of edge 1 has the volume of the cube of edge `φ` and six of Euclid's roofs, the Dogstar the cube less
    six roofs; `dodeca_dogstar_density`: one dodecahedron per two cubes takes `(5 + √5)/8`.
+6. Lemma 2, `angles_independent`: `π`, `arccos(1/3)`, `arccos(−1/√5)`, `arccos(−√5/3)` are linearly independent over ℚ.
+7. Dihedral angles read from the set (as in DICTO's Dehn Canon): a convex polytope is a bounded intersection of finitely
+   many closed half-spaces (`IsPoly`); at `x` the directions staying in `P` form a cone (`tcone`); where the directions
+   `v` with `v`, `−v` both in it span a line (`linSpace`), the angle is 2π times the share of the unit disc of the
+   orthogonal plane in the cone (`wedgeAngle`); `EdgeAngle P θ` says `θ` occurs so. The five face pyramids are the
+   solution sets `pyrCSet`, `pyrTSet`, `pyrOSet`, `pyrDSet`, `pyrISet` (apex at the centre, one face as base; exact in
+   ℚ(√5)). `pyrC_angles` … `pyrI_angles` (Table 1): the dihedral angles of each pyramid are exactly its two values;
+   `antonius_angles` (Corollary 3): those of Antonius are `π − arccos(−√5/3)/2` and `3π/5` (108°).
+8. Lemma 1, `angles_round_an_edge`: in a tiling of ℝ³ by convex polytopes (`ConvexTiling`: interior points, covering,
+   disjoint interiors, locally finite; not necessarily face to face), round a point of an edge of a tile the angles
+   of finitely many tiles add up to `2π`, each a dihedral angle of its tile, `π` or `2π`.
+9. Main theorem. A tile is a similar copy (`SimilarCopy`: a positive scaling followed by a rigid motion, reflections
+   allowed) of one of `facePyr k` (0 cube, 1 tetrahedron, 2 octahedron, 3 dodecahedron, 4 icosahedron);
+   `FillsSpace U`: some tiling has every tile a copy of a pyramid of `U` and uses every pyramid of `U`.
+   `main_theorem_a`, `main_theorem_b`: in every tiling by copies of face pyramids (and convex pieces whose dihedral
+   angles are rational multiples of π, `RationalAngles`), no tile is a D or an I, and T tiles occur if and only if O
+   tiles occur; `main_theorem_only_if`: a non-empty `U` that fills space is `{C}`, `{T, O}` or `{C, T, O}`.
+10. Corollary 1 (the "only" halves): `corollary1_alone`, a face pyramid that fills space alone is the cube's;
+   `corollary1_pairs`, two different face pyramids that fill space together are the tetrahedron's and the octahedron's.
 
-Not stated here: the paper's main theorem (which sets of face pyramids fill space), its Lemmas 1 and 2 and
-Corollaries 1 and 2; that the Cleo-Icos and Antonius, or the solids of Table 2, tile space; Antonius's own dihedral
-angles.
+Not stated here: that `{C}`, `{T, O}` and `{C, T, O}` fill space (the "if" half of the main theorem and of
+Corollary 1), Corollary 2 (equal numbers), that the Cleo-Icos and Antonius, or the solids of Table 2, tile space.
 
 **Sources.** DICTO, *Aristotle's Pyramid* (paper #44, Part I of *The Centre Pyramids: from Plato to Kepler*), Zenodo,
-version 4, doi:10.5281/zenodo.23930107 (concept doi:10.5281/zenodo.23529497): Table 1, Corollary 3, Table 2. The claim examined is Aristotle's
+version 4, doi:10.5281/zenodo.23930107 (concept doi:10.5281/zenodo.23529497): main theorem (only if), Lemmas 1 and 2,
+Table 1, Corollaries 1 (only if) and 3, Table 2. The claim examined is Aristotle's
 (*On the Heavens* III.8, 306b): among solids only "the pyramid and the cube" fill space. The Cleo-Icos, Antonius,
 the Admiral Caps, the Dogstar and the icosahedral octet are DICTO's, with their names; Euclid's roof is Euclid's
 (*Elements* XIII.17); the dodecahedron–Dogstar tiling is G. W. Hart's (1996). Every definition and statement is copied
-character for character from the Lean library by `scripts/mk_challenge.py` (namespaces renamed); the comment before
-each group names its file. The Lean code was written with Claude (Anthropic).
+character for character from the Lean library by `scripts/mk_challenge.py` (namespaces renamed, the qualifier
+`DehnCanon.Library.` dropped); the comment before each group names its file. The tiling, angle and similar-copy
+definitions and Lemma 1 come from DICTO's Dehn Canon and Dehn packets entries (PALOMAR-2026-11-20-000003,
+PALOMAR-2026-11-26-000007); the counting map follows DICTO's entry PALOMAR-2026-11-26-000029; the rational
+independence of the angles is proved with Niven's theorem (Mathlib `niven`). The Lean code was written with Claude (Anthropic).
 -/'''
 
 
-def thm(out, fname, name, libname, solution, prefix=None):
+def thm(out, fname, name, libname, solution, prefix=None, proof=None):
     if prefix:
         out.append(prefix)
     out.append(statement(fname, name) + " := by")
-    out.append(f"  exact {libname}" if solution else "  sorry")
+    out.append(("  " + (proof if proof else f"exact {libname}")) if solution else "  sorry")
     out.append("")
 
 
 def build(solution):
     out = ["module", "", "public import Mathlib"]
     if solution:
-        out += ["public import DictoNesting.Aristotle44", "public import Grp51.R052", "public import Rec078.Pyramids"]
+        out += ["public import DictoNesting.Aristotle44", "public import Grp51.R052", "public import Rec078.Pyramids",
+                "public import FacePyr.Main"]
     out += ["", "@[expose] public section", "", HEADER, "", "namespace AristotlesPyramid", ""]
     out += ["-- from ZPhi.lean", ""]
     for n in ["ZP", "ZV", "zpAdd", "zpMul", "zvSmul", "zvDot", "gold", "ev", "evV"]:
@@ -183,6 +228,37 @@ def build(solution):
     for n in PYR_THMS:
         thm(out, PYR, n, f"Rec078.{n}", solution)
     out += ["end AristotlesPyramid.FacePyramids", ""]
+    out += ["namespace AristotlesPyramid", "", "open Set MeasureTheory Module", "open scoped RealInnerProductSpace Real Pointwise",
+            ""]
+    out += ["-- from Dehn2Poly.lean", "section", "variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]", ""]
+    out += block(POLY, "IsPoly") + ["", "end", ""]
+    out += ["-- from Dehn2Local.lean", "section",
+            "variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]",
+            "  [MeasurableSpace E] [BorelSpace E]", ""]
+    for n in ["tcone", "linSpace", "wedgeSet", "wedgeAngle"]:
+        out += block(LOCAL, n) + [""]
+    out += ["end", ""]
+    out += ["-- from Lemma2.lean", ""] + block(LEM2, "ConvexTiling") + [""]
+    out += ["section", "variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]",
+            "  [MeasurableSpace E] [BorelSpace E] [Fact (finrank ℝ E = 3)]", ""]
+    out += block(LEM2, "EdgeAngle") + ["", "end", ""]
+    out += ["-- from Pieces.lean", "section",
+            "variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]",
+            "  [MeasurableSpace E] [BorelSpace E]", ""]
+    out += block(PIECES_F, "SimilarCopy") + ["", "end", ""]
+    out += ["-- from Weights.lean", ""] + block(WEIGHTS, "RationalAngles") + [""]
+    for k, fname in GEN.items():
+        out += [f"-- from {fname.split('/')[-1]}"]
+        for n in [f"pyr{k}N", f"pyr{k}B", f"pyr{k}Set"]:
+            out += block(fname, n)
+        out.append("")
+    out += ["-- from Main.lean", ""]
+    for n in ["facePyr", "FillsSpace"]:
+        out += block(MAIN, n) + [""]
+    for n, fname, proof in NEW_THMS:
+        out.append(f"-- from {fname.split('/')[-1]}")
+        thm(out, fname, n, None, solution, proof=proof)
+    out += ["end AristotlesPyramid", ""]
     return "\n".join(out)
 
 
