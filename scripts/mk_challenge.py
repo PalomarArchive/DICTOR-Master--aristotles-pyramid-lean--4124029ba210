@@ -65,6 +65,14 @@ FILL = "FacePyr/Fill.lean"
 RSPLIT = "FacePyr/RhomboSplit.lean"
 RSPLIT_DEFS = ["icoV1", "icoV2", "icoV3", "rhomboDiag", "cutN", "rhomboAt0", "cleoAt0", "antoniusMid", "cleoFar"]
 RSPLIT_THMS = ["rhombo_coords", "rhombo_split"]
+EDGES, GTILE, ACAPS, EDGESF, GENANT = ("FacePyr/Edges.lean", "FacePyr/GoldenTiling.lean", "FacePyr/AdmiralCaps.lean",
+                                      "DehnCanon/Dehn5Edges.lean", "FacePyr/GenAnt.lean")
+CV = ("have cv : ∀ {m e : ℕ} {κ : Type} {N : Fin m → R3} {B : Fin m → ℝ} {p : κ → R3} {fi fj : Fin e → Fin m}\n"
+      "      {vk vl : Fin e → κ}, DehnCanon.Library.IsEdgeData N B p fi fj vk vl → IsEdgeData N B p fi fj vk vl :=\n"
+      "    fun h => ⟨h.bounded, h.corner_mem, h.corner_three, h.faces_ne, h.faces_inj, h.tight, h.other, h.cover⟩\n"
+      "  have ce : ∀ {m e : ℕ} {N : Fin m → R3} {B : Fin m → ℝ} {fi fj : Fin e → Fin m} {θ : Fin e → ℝ},\n"
+      "      FacePyr.EdgeAngles N B fi fj θ → EdgeAngles N B fi fj θ :=\n"
+      "    fun ⟨⟨κ, p, vk, vl, h⟩, h2⟩ => ⟨⟨κ, p, vk, vl, cv h⟩, h2⟩\n")
 GEN = {"C": "FacePyr/GenPyrC.lean", "T": "FacePyr/GenPyrT.lean", "O": "FacePyr/GenPyrO.lean",
        "D": "Packets/GenPyrD.lean", "I": "Packets/GenPyrI.lean"}
 TILE = "⟨T.P, T.poly, T.nonempty_interior, T.cover, T.disjoint, T.locallyFinite⟩"
@@ -101,7 +109,8 @@ FILL_THMS = [(n, FILL, f"obtain ⟨ι, T, h1, h2⟩ := FacePyr.{n}\n  exact ⟨�
 VOL = {"VolA44Cleo": ("DictoNesting/Vol/A44Cleo.lean", ["sA", "sB"]),
        "VolA44Rhombo": ("DictoNesting/Vol/A44Rhombo.lean", ["sA", "sB"]),
        "VolA44Antonius": ("DictoNesting/Vol/A44Antonius.lean", ["sA", "sB", "sP"])}
-PIECES = ["PCube", "PRoofxp", "PRoofxm", "PRoofyp", "PRoofym", "PRoofzp", "PRoofzm", "PDod", "POcta", "PIco", "PQ"]
+PIECES = ["PCube", "PRoofxp", "PRoofxm", "PRoofyp", "PRoofym", "PRoofzp", "PRoofzm", "PDod", "POcta", "PIco", "PQ",
+          "PCapT0", "PCapT1"]
 
 A44_THMS = ["cleo_volume", "rhombo_volume", "antonius_volume", "antonius_eq", "rhombo_eq"]
 R052_THMS = ["antonius_antiprism", "icosa_octet_density", "dodeca_cube_roofs", "dogstar_cube_roofs",
@@ -184,16 +193,30 @@ frame.
    pairwise disjoint. `FacePyramids.I_goldenAngle`: the lines from the centre to the corners `iP`, `iQ`, `iQ'` of a
    face (`2v₁, 2v₂, 2v₃`) meet pairwise at `arccos(1/√5)`, the angle of the golden rhombus.
 
-Not stated here: Corollary 2 (equal numbers), that the Cleo-Icos and Antonius, or the solids of Table 2, tile space;
-Table 2's "icosahedron + 6 edge roofs (Admiral Caps) is the regular octahedron"; the edge counts of Table 1 and of
-Corollary 3 (Antonius's 6 triangle edges and 6 zigzag edges) and which of Antonius's two angles lies on which edges.
+13. `cleo_antonius_fill` (Corollary 3): **the Cleo-Icos and Antonius fill space, two to one**: a tiling whose tiles,
+   three for each `n ∈ ℤ³`, are translates of `Cleo`, `Antonius` and `-Cleo` (golden rhombohedra of a lattice, cut).
+14. Edges. `IsEdgeData N B p fi fj vk vl` (from DICTO's Dehn Canon): `sol N B` is bounded with corners `p`, and its
+   edges are exactly the `k` (faces `fi k`, `fj k`, corners `p (vk k)`, `p (vl k)`). `EdgeAngles N B fi fj θ`: such
+   data exist and the dihedral angle `π − ∠(N (fi k), N (fj k))` along edge `k` is `θ k`. `table1_edges` (Table 1):
+   each pyramid's base edges (on face 0) carry half the solid's dihedral angle, its side edges `360°/q`, with 4, 3, 3,
+   5, 3 of each. `antonius_edges` (Corollary 3): `Antonius = (1/4) • sol antN antB`; `π − arccos(−√5/3)/2` along
+   the 6 edges of the parallel faces 0 and 6 (the triangles), `3π/5` along the other 6 (zigzag); 3 edges per face.
+15. Table 2 in one frame: `icosa_golden_section`: each corner `v` of the icosahedron `PIco` (edge 2) lies on an edge
+   `AB` of the octahedron `POcta` with `φ² v = φ A + B` (the golden section). `admiral_caps`: **an icosahedron and
+   six Admiral Caps make the regular octahedron**: `octaL` is the union of `icosa` and the six images
+   `capIso k '' cap` of the Admiral Cap `cap` (two tetrahedra `PCapT0`, `PCapT1`), interiors pairwise disjoint, and
+   its volume is the icosahedron's and six caps'.
+
+Not stated here: Corollary 2 (equal numbers); the counting-map remark of Corollary 3; that the solids of Table 2 tile
+space (the icosahedral octet, dodecahedra with Dogstars).
 
 **Sources.** DICTO, *Aristotle's Pyramid* (paper #44, Part I of *The Centre Pyramids: from Plato to Kepler*), Zenodo,
 version 4, doi:10.5281/zenodo.23930107 (concept doi:10.5281/zenodo.23529497): main theorem, Lemmas 1 and 2,
 Table 1, Corollaries 1 and 3, Table 2. The claim examined is Aristotle's
 (*On the Heavens* III.8, 306b): among solids only "the pyramid and the cube" fill space. The names Cleo-Icos, Antonius
 and Admiral Caps are DICTO's; Antonius, the Admiral Caps and the icosahedral octet are DICTO's; the Cleo-Icos solid is
-classical (credited in #20); the Dogstar is Hart's solid (1996, stellation 8). Euclid's roof is Euclid's
+classical (credited in #20); the Dogstar is Hart's solid (1996, stellation 8); the icosahedron in the
+octahedron at the golden section is classical (Pacioli). Euclid's roof is Euclid's
 (*Elements* XIII.17); the dodecahedron–Dogstar tiling is G. W. Hart's (1996). Every definition and statement is copied
 character for character from the Lean library by `scripts/mk_challenge.py` (namespaces renamed, the qualifier
 `DehnCanon.Library.` dropped); the comment before each group names its file. The tiling, angle and similar-copy
@@ -216,10 +239,11 @@ def build(solution):
     out = ["module", "", "public import Mathlib"]
     if solution:
         out += ["public import DictoNesting.Aristotle44", "public import Grp51.R052", "public import Rec078.Pyramids",
-                "public import FacePyr.Main", "public import FacePyr.Fill", "public import FacePyr.RhomboSplit"]
+                "public import FacePyr.Main", "public import FacePyr.Fill", "public import FacePyr.RhomboSplit",
+                "public import FacePyr.GoldenTiling", "public import FacePyr.Edges", "public import FacePyr.AdmiralCaps"]
     out += ["", "@[expose] public section", "", HEADER, "", "namespace AristotlesPyramid", ""]
     out += ["-- from ZPhi.lean", ""]
-    for n in ["ZP", "ZV", "zpAdd", "zpMul", "zvSmul", "zvDot", "gold", "ev", "evV"]:
+    for n in ["ZP", "ZV", "zpAdd", "zpMul", "zvAdd", "zvSmul", "zvDot", "gold", "ev", "evV"]:
         out += block(ZPHI, n) + [""]
     out += ["-- from Dehn2R3.lean", ""] + block(R3F, "R3") + [""]
     out += ["-- from Dehn2Poly.lean", "section", "open scoped RealInnerProductSpace", "",
@@ -248,10 +272,10 @@ def build(solution):
     out += block(MIX, "piece") + [""]
     for p in PIECES:
         out += [f"namespace {p}"]
-        for n in ["sA", "sB", "tr"]:
+        for n in ["sA", "sB", "tr"] + (["sP"] if p in ("POcta", "PIco") else []):
             out += block(MIX, n, p)
         out += block(MIX, "S", p) + [f"end {p}", ""]
-    for n in ["cubeφ", "roof", "roofs", "dogstar", "dodeca", "icosa", "octaL", "pieceQ'"]:
+    for n in ["cubeφ", "roof", "roofs", "dogstar", "dodeca", "icosa", "octaL", "pieceQ'", "cap"]:
         out += block(MIX, n)
     out += ["", "end AristotlesPyramid.Mix057", ""]
     out += ["-- from R052.lean", "namespace AristotlesPyramid", "", "open Set MeasureTheory", "open scoped Pointwise",
@@ -314,6 +338,32 @@ def build(solution):
     out.append("")
     for n in RSPLIT_THMS:
         thm(out, RSPLIT, n, None, solution, proof=f"exact FacePyr.{n}")
+    out += ["-- from GoldenTiling.lean"]
+    thm(out, GTILE, "cleo_antonius_fill", None, solution,
+        proof=f"obtain ⟨T, hT⟩ := FacePyr.cleo_antonius_fill\n  exact ⟨{TILE}, hT⟩")
+    out += ["-- from Dehn5Edges.lean", "section", "variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]", ""]
+    out += block(EDGESF, "IsEdgeData") + ["", "end", ""]
+    for k, fname in GEN.items():
+        out += [f"-- from {fname.split('/')[-1]}"]
+        for n in [f"pyr{k}Fi", f"pyr{k}Fj"]:
+            out += block(fname, n)
+    out += ["-- from GenAnt.lean"]
+    for n in ["antN", "antB", "antFi", "antFj"]:
+        out += block(GENANT, n)
+    out += ["", "-- from Edges.lean", ""] + block(EDGES, "EdgeAngles") + [""]
+    thm(out, EDGES, "table1_edges", None, solution,
+        proof=CV + "  obtain ⟨a, b, c, d, e, f⟩ := FacePyr.table1_edges\n  exact ⟨ce a, ce b, ce c, ce d, ce e, f⟩")
+    thm(out, EDGES, "antonius_edges", None, solution,
+        proof=CV + "  obtain ⟨a, b, c⟩ := FacePyr.antonius_edges\n  exact ⟨a, ce b, c⟩")
+    out += ["-- from Fill.lean"]
+    for n in ["flipL", "permL"]:
+        out += block(FILL, n)
+    out += ["", "-- from AdmiralCaps.lean"]
+    for n in ["cycL", "capIso"]:
+        out += block(ACAPS, n)
+    out.append("")
+    for n in ["icosa_golden_section", "admiral_caps"]:
+        thm(out, ACAPS, n, None, solution, prefix="open Mix057 in", proof=f"exact FacePyr.{n}")
     out += ["end AristotlesPyramid", ""]
     return "\n".join(out)
 

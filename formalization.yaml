@@ -43,12 +43,15 @@ project:
     (5 + sqrt 5)/8).
     Solids are the solution sets of exact face inequalities in Z[phi];
     volumes come from kernel-checked fan certificates (decide +kernel).
-    Not formalised: Corollary 2, and the tilings of Corollary 3 and Table 2
-    (golden rhombohedra, the icosahedral octet, dodecahedra and Dogstars);
-    Table 2's "icosahedron + 6 edge roofs (Admiral Caps) is the regular
-    octahedron"; the edge counts of Table 1 and Corollary 3 (Antonius's 6
-    triangle edges and 6 zigzag edges) and which of Antonius's two angles
-    lies on which edges.
+    Also: the Cleo-Icos and Antonius fill space, two to one (a lattice of
+    golden rhombohedra, each cut); the edges of the five face pyramids
+    (Table 1) and of Antonius (6 triangle edges at pi - theta_I/2, 6 zigzag
+    edges at 108 degrees), each with its angle; and Table 2's Admiral Caps:
+    an icosahedron and six Admiral Caps make the regular octahedron, the
+    icosahedron at the golden section of its edges.
+    Not formalised: Corollary 2; the counting-map remark of Corollary 3;
+    that the icosahedral octet and the dodecahedra with Dogstars tile space
+    (Table 2).
   authors:
     - name: "DICTO"
       orcid: "0009-0001-2620-2036"
@@ -96,13 +99,15 @@ sources:
       angles_round_an_edge; Lemma 2 is angles_independent; Corollary 1 is
       corollary1_alone and corollary1_pairs ("only") and
       corollary1_alone_iff and corollary1_pairs_iff (both halves); Table 1
-      read from the solids is pyrC_angles ... pyrI_angles; Antonius's
-      angles are antonius_angles. Not formalised: Corollary 2, the
-      counting-map remark of Corollary 3, that the solids of Corollary 3
-      and Table 2 tile space, Table 2's "icosahedron + 6 edge roofs (Admiral
-      Caps) is the regular octahedron", the edge counts of Table 1 and
-      Corollary 3 (6 triangle edges, 6 zigzag edges) and which of Antonius's
-      two angles lies on which edges.
+      read from the solids is pyrC_angles ... pyrI_angles, its edges
+      table1_edges; Antonius's angles are antonius_angles, its edges
+      antonius_edges; Cleo-Icos and Antonius filling space two to one is
+      cleo_antonius_fill; Table 2's "an icosahedron + 6 edge roofs (Admiral
+      Caps) is the regular octahedron" is admiral_caps, with
+      icosa_golden_section for the golden section (classical: Pacioli).
+      Not formalised: Corollary 2, the counting-map remark of Corollary 3,
+      and that the icosahedral octet and the dodecahedra with Dogstars tile
+      space (Table 2).
     license: "CC-BY-SA-4.0"
     author_endorsement: "participated"
   - title: "On the Heavens (De Caelo), Book III, chapter 8"
@@ -233,7 +238,7 @@ related_formalizations:
 
 status:
   scope: >-
-    Formalised (Challenge, 44 theorems): main_theorem (the main theorem, an
+    Formalised (Challenge, 49 theorems): main_theorem (the main theorem, an
     equivalence); main_theorem_a, main_theorem_b, main_theorem_only_if (its
     "only if" half); fills_C, fills_TO, fills_CTO (its "if" half, the three
     tilings); corollary1_alone_iff, corollary1_pairs_iff, corollary1_alone,
@@ -245,16 +250,22 @@ status:
     with the auxiliary volumes cleo_volume, rhombo_volume, antonius_volume;
     FacePyramids.C/T/O/D/I_baseDihedral and _sideDihedral, D_face, I_face
     (Table 1 at one edge each); icosa_octet_density, dodeca_cube_roofs,
-    dogstar_cube_roofs, dodeca_dogstar_density (Table 2). Not formalised:
-    Corollary 2 (equal numbers), the counting-map remark of Corollary 3,
-    the tilings of Corollary 3 and Table 2 (the golden rhombohedron
-    lattice, the icosahedral octet, the dodecahedron-Dogstar tiling),
-    Table 2's "icosahedron + 6 edge roofs (Admiral Caps) is the regular
-    octahedron", the edge counts of Table 1 and Corollary 3 (Antonius's 6
-    triangle edges and 6 zigzag edges) and which of Antonius's two angles
-    lies on which edges, and that the exact data are the named solids
-    beyond the facts stated (D_face, I_face; the antiprism structure; the
-    dihedral angles; the cut of the rhombohedron).
+    dogstar_cube_roofs, dodeca_dogstar_density (Table 2);
+    cleo_antonius_fill (Corollary 3: Cleo-Icos and Antonius fill space, two
+    to one); table1_edges, antonius_edges (the edges of Table 1 and of
+    Antonius, each with its angle); icosa_golden_section, admiral_caps
+    (Table 2: an icosahedron and six Admiral Caps make the regular
+    octahedron). Not formalised: Corollary 2 (equal numbers: an integral of
+    the counting map along the edges in a ball with a packing bound for the
+    tiles on the sphere, neither in the library); the counting-map remark
+    of Corollary 3 (the edge lengths need corner data kept existential in
+    EdgeAngles, and the Challenge is at 982 of 1,000 lines); that the
+    icosahedral octet and the dodecahedra with Dogstars tile space (no exact
+    decomposition of the octet's tetrahedra into icosahedra and caps in the
+    library; the Dogstar is not convex); and that the exact data are the
+    named solids beyond the facts stated (D_face, I_face; the antiprism
+    structure; the dihedral angles and edges; the cut of the rhombohedron;
+    the golden section).
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -272,7 +283,7 @@ automation:
         and the comparator against Mathlib v4.35.0-rc2 on a Linux compute
         machine.
       cost:
-        wall_time: "library proofs 11 December 2026; entry packaging, the main theorem (both halves), Lemmas 1 and 2, Corollary 1, the angles read from the solids, the cut of the golden rhombohedron and the golden rhombus angle 22 December 2026"
+        wall_time: "library proofs 11 December 2026; entry packaging, the main theorem (both halves), Lemmas 1 and 2, Corollary 1, the angles read from the solids, the cut of the golden rhombohedron and the golden rhombus angle, the Cleo-Icos and Antonius tiling, the edges and the Admiral Caps 22 December 2026"
         spend_usd: "subscription-based"
         hardware: "local Linux machine"
       prompting_notes: >-
@@ -283,7 +294,7 @@ automation:
     DICTO posed the formalization and directed the work; every definition,
     statement and proof was written by the agent. The build was checked by a
     full recompilation and #print axioms (only propext, Classical.choice and
-    Quot.sound for all 44 theorems), and thirty altered statements were
+    Quot.sound for all 49 theorems), and thirty-six altered statements were
     each rejected: Antonius 5 times the Cleo-Icos; the rhombohedron 7 times;
     every face of Antonius through 4 corners; the rotation fixing a corner;
     density (5 - sqrt 5)/8; the Cleo-Icos side angle 2 pi/3
@@ -306,7 +317,13 @@ automation:
     construction using only cube and octahedron pyramids; the Cleo-Icos at
     the sharp corner cut off by the plane x + y + z = 1/2 (rhombo_split);
     the golden rhombus angle arccos(1/3) (I_goldenAngle); the placed
-    rhombohedron with coordinates up to 2 (rhombo_coords). No
+    rhombohedron with coordinates up to 2 (rhombo_coords); the octahedron
+    as the icosahedron and five Admiral Caps (admiral_caps); the
+    icosahedron's corners at the midpoints of the octahedron's edges
+    (icosa_golden_section); the octahedron's volume with five caps; 108
+    degrees on Antonius's triangle edges (antonius_edges); 3 base edges of
+    the cube pyramid (table1_edges); a second Antonius in place of the
+    reflected Cleo-Icos (cleo_antonius_fill). No
     independent human line-by-line audit
     of the Lean code has been made.
 
@@ -512,16 +529,29 @@ alignment:
       lean: "AristotlesPyramid.antonius_angles"
       module: "Challenge"
       status: "proved"
-      note: "The set of the two values; which edges carry which is not stated."
+      note: "The set of the two values; which edges carry which is antonius_edges."
     - source: "#44, Corollary 3 (Antonius's 6 triangle edges and 6 zigzag edges, and which angle lies on which)"
+      lean: "AristotlesPyramid.antonius_edges"
+      module: "Challenge"
+      status: "proved"
+    - source: "#44, Corollary 3 (Cleo-Icos and Antonius fill space, two to one)"
+      lean: "AristotlesPyramid.cleo_antonius_fill"
+      module: "Challenge"
+      status: "proved"
+    - source: "#44, Corollary 3 (the counting-map remark: edges weighted by length)"
       lean: "none"
       module: "none"
       status: "not formalized"
     - source: "#44, Table 1 (edge counts)"
-      lean: "none"
-      module: "none"
-      status: "not formalized"
+      lean: "AristotlesPyramid.table1_edges"
+      module: "Challenge"
+      status: "proved"
     - source: "#44, Table 2 (an icosahedron + 6 edge roofs, the Admiral Caps, is the regular octahedron)"
+      lean: "AristotlesPyramid.admiral_caps"
+      module: "Challenge"
+      status: "proved"
+      note: "With icosa_golden_section (the icosahedron at the golden section; classical, Pacioli)."
+    - source: "#44, Table 2 (the icosahedral octet and the dodecahedra with Dogstars tile space)"
       lean: "none"
       module: "none"
       status: "not formalized"

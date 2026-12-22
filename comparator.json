@@ -45,7 +45,12 @@
     "AristotlesPyramid.corollary1_alone_iff",
     "AristotlesPyramid.corollary1_pairs_iff",
     "AristotlesPyramid.rhombo_coords",
-    "AristotlesPyramid.rhombo_split"
+    "AristotlesPyramid.rhombo_split",
+    "AristotlesPyramid.cleo_antonius_fill",
+    "AristotlesPyramid.table1_edges",
+    "AristotlesPyramid.antonius_edges",
+    "AristotlesPyramid.icosa_golden_section",
+    "AristotlesPyramid.admiral_caps"
   ],
   "definition_names": [],
   "permitted_axioms": [

@@ -7,6 +7,9 @@ public import Rec078.Pyramids
 public import FacePyr.Main
 public import FacePyr.Fill
 public import FacePyr.RhomboSplit
+public import FacePyr.GoldenTiling
+public import FacePyr.Edges
+public import FacePyr.AdmiralCaps
 
 @[expose] public section
 
@@ -84,16 +87,30 @@ frame.
    pairwise disjoint. `FacePyramids.I_goldenAngle`: the lines from the centre to the corners `iP`, `iQ`, `iQ'` of a
    face (`2v₁, 2v₂, 2v₃`) meet pairwise at `arccos(1/√5)`, the angle of the golden rhombus.
 
-Not stated here: Corollary 2 (equal numbers), that the Cleo-Icos and Antonius, or the solids of Table 2, tile space;
-Table 2's "icosahedron + 6 edge roofs (Admiral Caps) is the regular octahedron"; the edge counts of Table 1 and of
-Corollary 3 (Antonius's 6 triangle edges and 6 zigzag edges) and which of Antonius's two angles lies on which edges.
+13. `cleo_antonius_fill` (Corollary 3): **the Cleo-Icos and Antonius fill space, two to one**: a tiling whose tiles,
+   three for each `n ∈ ℤ³`, are translates of `Cleo`, `Antonius` and `-Cleo` (golden rhombohedra of a lattice, cut).
+14. Edges. `IsEdgeData N B p fi fj vk vl` (from DICTO's Dehn Canon): `sol N B` is bounded with corners `p`, and its
+   edges are exactly the `k` (faces `fi k`, `fj k`, corners `p (vk k)`, `p (vl k)`). `EdgeAngles N B fi fj θ`: such
+   data exist and the dihedral angle `π − ∠(N (fi k), N (fj k))` along edge `k` is `θ k`. `table1_edges` (Table 1):
+   each pyramid's base edges (on face 0) carry half the solid's dihedral angle, its side edges `360°/q`, with 4, 3, 3,
+   5, 3 of each. `antonius_edges` (Corollary 3): `Antonius = (1/4) • sol antN antB`; `π − arccos(−√5/3)/2` along
+   the 6 edges of the parallel faces 0 and 6 (the triangles), `3π/5` along the other 6 (zigzag); 3 edges per face.
+15. Table 2 in one frame: `icosa_golden_section`: each corner `v` of the icosahedron `PIco` (edge 2) lies on an edge
+   `AB` of the octahedron `POcta` with `φ² v = φ A + B` (the golden section). `admiral_caps`: **an icosahedron and
+   six Admiral Caps make the regular octahedron**: `octaL` is the union of `icosa` and the six images
+   `capIso k '' cap` of the Admiral Cap `cap` (two tetrahedra `PCapT0`, `PCapT1`), interiors pairwise disjoint, and
+   its volume is the icosahedron's and six caps'.
+
+Not stated here: Corollary 2 (equal numbers); the counting-map remark of Corollary 3; that the solids of Table 2 tile
+space (the icosahedral octet, dodecahedra with Dogstars).
 
 **Sources.** DICTO, *Aristotle's Pyramid* (paper #44, Part I of *The Centre Pyramids: from Plato to Kepler*), Zenodo,
 version 4, doi:10.5281/zenodo.23930107 (concept doi:10.5281/zenodo.23529497): main theorem, Lemmas 1 and 2,
 Table 1, Corollaries 1 and 3, Table 2. The claim examined is Aristotle's
 (*On the Heavens* III.8, 306b): among solids only "the pyramid and the cube" fill space. The names Cleo-Icos, Antonius
 and Admiral Caps are DICTO's; Antonius, the Admiral Caps and the icosahedral octet are DICTO's; the Cleo-Icos solid is
-classical (credited in #20); the Dogstar is Hart's solid (1996, stellation 8). Euclid's roof is Euclid's
+classical (credited in #20); the Dogstar is Hart's solid (1996, stellation 8); the icosahedron in the
+octahedron at the golden section is classical (Pacioli). Euclid's roof is Euclid's
 (*Elements* XIII.17); the dodecahedron–Dogstar tiling is G. W. Hart's (1996). Every definition and statement is copied
 character for character from the Lean library by `scripts/mk_challenge.py` (namespaces renamed, the qualifier
 `DehnCanon.Library.` dropped); the comment before each group names its file. The tiling, angle and similar-copy
@@ -116,6 +133,8 @@ abbrev ZV := ZP × ZP × ZP
 def zpAdd (x y : ZP) : ZP := (x.1 + y.1, x.2 + y.2)
 
 def zpMul (x y : ZP) : ZP := (x.1 * y.1 + x.2 * y.2, x.1 * y.2 + x.2 * y.1 + x.2 * y.2)
+
+def zvAdd (u v : ZV) : ZV := (zpAdd u.1 v.1, zpAdd u.2.1 v.2.1, zpAdd u.2.2 v.2.2)
 
 def zvSmul (c : ZP) (u : ZV) : ZV := (zpMul c u.1, zpMul c u.2.1, zpMul c u.2.2)
 
@@ -299,6 +318,7 @@ namespace POcta
 def sA : Fin 8 → ZV := ![((2, 3), (2, 3), (2, 3)), ((2, 3), (2, 3), (-2, -3)), ((2, 3), (-2, -3), (2, 3)), ((2, 3), (-2, -3), (-2, -3)), ((-2, -3), (2, 3), (2, 3)), ((-2, -3), (2, 3), (-2, -3)), ((-2, -3), (-2, -3), (2, 3)), ((-2, -3), (-2, -3), (-2, -3))]
 def sB : Fin 8 → ZP := ![(5, 8), (5, 8), (5, 8), (5, 8), (5, 8), (5, 8), (5, 8), (5, 8)]
 def tr : ZV := ((0, 0), (0, 0), (0, 0))
+def sP : Fin 6 → ZV := ![((1, 1), (0, 0), (0, 0)), ((-1, -1), (0, 0), (0, 0)), ((0, 0), (1, 1), (0, 0)), ((0, 0), (-1, -1), (0, 0)), ((0, 0), (0, 0), (1, 1)), ((0, 0), (0, 0), (-1, -1))]
 /-- The piece in the common frame: the solid translated by `tr`. -/
 noncomputable def S : Set R3 := piece tr sA sB
 end POcta
@@ -307,6 +327,7 @@ namespace PIco
 def sA : Fin 20 → ZV := ![((1, 0), (1, 0), (1, 0)), ((0, 0), (0, 1), (-1, 1)), ((-1, 1), (0, 0), (0, 1)), ((1, -1), (0, 0), (0, 1)), ((-1, 0), (1, 0), (1, 0)), ((0, 1), (-1, 1), (0, 0)), ((0, 0), (0, 1), (1, -1)), ((1, 0), (1, 0), (-1, 0)), ((1, 0), (-1, 0), (1, 0)), ((0, 1), (1, -1), (0, 0)), ((-1, 0), (1, 0), (-1, 0)), ((-1, 1), (0, 0), (0, -1)), ((1, -1), (0, 0), (0, -1)), ((0, 0), (0, -1), (-1, 1)), ((1, 0), (-1, 0), (-1, 0)), ((0, 0), (0, -1), (1, -1)), ((-1, 0), (-1, 0), (1, 0)), ((0, -1), (-1, 1), (0, 0)), ((0, -1), (1, -1), (0, 0)), ((-1, 0), (-1, 0), (-1, 0))]
 def sB : Fin 20 → ZP := ![(1, 1), (1, 1), (1, 1), (1, 1), (1, 1), (1, 1), (1, 1), (1, 1), (1, 1), (1, 1), (1, 1), (1, 1), (1, 1), (1, 1), (1, 1), (1, 1), (1, 1), (1, 1), (1, 1), (1, 1)]
 def tr : ZV := ((0, 0), (0, 0), (0, 0))
+def sP : Fin 12 → ZV := ![((0, 0), (1, 0), (0, 1)), ((1, 0), (0, 1), (0, 0)), ((0, 1), (0, 0), (1, 0)), ((0, 0), (1, 0), (0, -1)), ((1, 0), (0, -1), (0, 0)), ((0, -1), (0, 0), (1, 0)), ((0, 0), (-1, 0), (0, 1)), ((-1, 0), (0, 1), (0, 0)), ((0, 1), (0, 0), (-1, 0)), ((0, 0), (-1, 0), (0, -1)), ((-1, 0), (0, -1), (0, 0)), ((0, -1), (0, 0), (-1, 0))]
 /-- The piece in the common frame: the solid translated by `tr`. -/
 noncomputable def S : Set R3 := piece tr sA sB
 end PIco
@@ -318,6 +339,22 @@ def tr : ZV := ((-1, 0), (-1, 0), (-1, 0))
 /-- The piece in the common frame: the solid translated by `tr`. -/
 noncomputable def S : Set R3 := piece tr sA sB
 end PQ
+
+namespace PCapT0
+def sA : Fin 4 → ZV := ![((-1, 0), (0, 0), (0, 0)), ((0, 1), (0, 1), (0, 1)), ((0, 1), (0, -1), (0, 1)), ((1, -1), (0, 0), (0, -1))]
+def sB : Fin 4 → ZP := ![(-1, 1), (-1, 1), (-1, 1), (2, -1)]
+def tr : ZV := ((-1, 1), (0, 0), (0, 1))
+/-- The piece in the common frame: the solid translated by `tr`. -/
+noncomputable def S : Set R3 := piece tr sA sB
+end PCapT0
+
+namespace PCapT1
+def sA : Fin 4 → ZV := ![((1, 0), (0, 0), (0, 0)), ((0, -1), (0, 1), (0, 1)), ((0, -1), (0, -1), (0, 1)), ((-1, 1), (0, 0), (0, -1))]
+def sB : Fin 4 → ZP := ![(-1, 1), (-1, 1), (-1, 1), (2, -1)]
+def tr : ZV := ((1, -1), (0, 0), (0, 1))
+/-- The piece in the common frame: the solid translated by `tr`. -/
+noncomputable def S : Set R3 := piece tr sA sB
+end PCapT1
 
 /-- The cube of edge `φ`: corners `(±φ/2, ±φ/2, ±φ/2)`. -/
 noncomputable def cubeφ : Set R3 := (1 / 2 : ℝ) • PCube.S
@@ -335,6 +372,9 @@ noncomputable def icosa : Set R3 := (1 / 2 : ℝ) • PIco.S
 noncomputable def octaL : Set R3 := (1 / 2 : ℝ) • POcta.S
 /-- `Q′`, the face pyramid of the tetrahedron of edge `L = φ²/√2`. -/
 noncomputable def pieceQ' : Set R3 := (gold ^ 2 / 16) • PQ.S
+/-- `A`, one Admiral Cap: the two tetrahedra from the corner `(0, 0, φ²/2)` of `octaL` to the two faces
+`½(0, ±1, φ), ½(±φ, 0, 1)` of the icosahedron. -/
+noncomputable def cap : Set R3 := (1 / 2 : ℝ) • (PCapT0.S ∪ PCapT1.S)
 
 end AristotlesPyramid.Mix057
 
@@ -659,7 +699,7 @@ theorem pyrI_angles (θ : ℝ) : EdgeAngle pyrISet θ ↔ θ = Real.arccos (-√
 
 -- from Main.lean
 /-- **Antonius's dihedral angles** (Corollary 3): the angles occurring are exactly `π − θ_I/2`, with
-`θ_I = arccos (−√5/3)`, and `3π/5` (108°); which edges carry which is not stated. -/
+`θ_I = arccos (−√5/3)`, and `3π/5` (108°); which edges carry which is `antonius_edges`. -/
 theorem antonius_angles (θ : ℝ) :
     EdgeAngle Antonius θ ↔ θ = Real.pi - Real.arccos (-√5 / 3) / 2 ∨ θ = 3 * Real.pi / 5 := by
   exact FacePyr.antonius_angles θ
@@ -809,5 +849,179 @@ theorem rhombo_split :
     Disjoint (interior cleoAt0) (interior antoniusMid) ∧ Disjoint (interior antoniusMid) (interior cleoFar) ∧
     Disjoint (interior cleoAt0) (interior cleoFar) := by
   exact FacePyr.rhombo_split
+
+-- from GoldenTiling.lean
+/-- **Corollary 3: the Cleo-Icos and Antonius fill space, two to one.** Some tiling of 3-space by convex polytopes has,
+for each `n ∈ ℤ³`, the three tiles `⟨n, 0⟩`, `⟨n, 1⟩`, `⟨n, 2⟩`: a translate of `Cleo`, a translate of `Antonius` and a
+translate of the point reflection `-Cleo` (the golden rhombohedra of a lattice, each cut by `rhombo_split`). -/
+theorem cleo_antonius_fill : ∃ T : ConvexTiling (Σ _ : ℤ × ℤ × ℤ, Fin 3) R3, ∀ n : ℤ × ℤ × ℤ,
+    (∃ t : R3, T.P ⟨n, 0⟩ = t +ᵥ Cleo) ∧ (∃ t : R3, T.P ⟨n, 1⟩ = t +ᵥ Antonius) ∧
+    (∃ t : R3, T.P ⟨n, 2⟩ = t +ᵥ -Cleo) := by
+  obtain ⟨T, hT⟩ := FacePyr.cleo_antonius_fill
+  exact ⟨⟨T.P, T.poly, T.nonempty_interior, T.cover, T.disjoint, T.locallyFinite⟩, hT⟩
+
+-- from Dehn5Edges.lean
+section
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+
+/-- The data of a bounded convex solid with its corners and edges: faces `m` with outward normals `n m` and
+offsets `b m`, corners `p k`, and for each edge `e` its two faces `fi e`, `fj e` and its two corners
+`p (vk e)`, `p (vl e)`. -/
+structure IsEdgeData {ι κ ε : Type} (n : ι → E) (b : ι → ℝ) (p : κ → E) (fi fj : ε → ι) (vk vl : ε → κ) :
+    Prop where
+  /-- The solid is bounded. -/
+  bounded : Bornology.IsBounded (sol n b)
+  /-- The corners are points of the solid. -/
+  corner_mem : ∀ k, p k ∈ sol n b
+  /-- At least three faces pass through every corner. -/
+  corner_three : ∀ k, ∃ m₁ m₂ m₃, m₁ ≠ m₂ ∧ m₁ ≠ m₃ ∧ m₂ ≠ m₃ ∧
+    ⟪n m₁, p k⟫ = b m₁ ∧ ⟪n m₂, p k⟫ = b m₂ ∧ ⟪n m₃, p k⟫ = b m₃
+  /-- The two faces of an edge are different. -/
+  faces_ne : ∀ e, fi e ≠ fj e
+  /-- Different edges have different pairs of faces. -/
+  faces_inj : ∀ e e', ({fi e, fj e} : Set ι) = {fi e', fj e'} → e = e'
+  /-- The two corners of an edge lie on its two faces. -/
+  tight : ∀ e, ⟪n (fi e), p (vk e)⟫ = b (fi e) ∧ ⟪n (fi e), p (vl e)⟫ = b (fi e) ∧
+    ⟪n (fj e), p (vk e)⟫ = b (fj e) ∧ ⟪n (fj e), p (vl e)⟫ = b (fj e)
+  /-- Every other face misses one of the two corners of the edge. -/
+  other : ∀ e m, m ≠ fi e → m ≠ fj e → ⟪n m, p (vk e)⟫ < b m ∨ ⟪n m, p (vl e)⟫ < b m
+  /-- A point of the solid on two different faces lies on the closed segment of an edge with these two faces,
+  or is a corner. -/
+  cover : ∀ x ∈ sol n b, ∀ i j, i ≠ j → ⟪n i, x⟫ = b i → ⟪n j, x⟫ = b j →
+    (∃ e, ({i, j} : Set ι) = {fi e, fj e} ∧ x ∈ segment ℝ (p (vk e)) (p (vl e))) ∨ ∃ k, x = p k
+
+end
+
+-- from GenPyrC.lean
+/-- The 8 edges: the two faces of each edge and its two corners. -/
+def pyrCFi : Fin 8 → Fin 5 :=
+  ![0, 0, 0, 0, 1, 1, 2, 3]
+def pyrCFj : Fin 8 → Fin 5 :=
+  ![1, 2, 3, 4, 2, 3, 4, 4]
+-- from GenPyrT.lean
+/-- The 6 edges: the two faces of each edge and its two corners. -/
+def pyrTFi : Fin 6 → Fin 4 :=
+  ![0, 0, 0, 1, 1, 2]
+def pyrTFj : Fin 6 → Fin 4 :=
+  ![1, 2, 3, 2, 3, 3]
+-- from GenPyrO.lean
+/-- The 6 edges: the two faces of each edge and its two corners. -/
+def pyrOFi : Fin 6 → Fin 4 :=
+  ![0, 0, 0, 1, 1, 2]
+def pyrOFj : Fin 6 → Fin 4 :=
+  ![1, 2, 3, 2, 3, 3]
+-- from GenPyrD.lean
+/-- The 10 edges: the two faces of each edge and its two corners. -/
+def pyrDFi : Fin 10 → Fin 6 := ![0, 0, 0, 0, 0, 1, 1, 2, 3, 4]
+def pyrDFj : Fin 10 → Fin 6 := ![1, 2, 3, 4, 5, 2, 3, 5, 4, 5]
+-- from GenPyrI.lean
+/-- The 6 edges: the two faces of each edge and its two corners. -/
+def pyrIFi : Fin 6 → Fin 4 := ![0, 0, 0, 1, 1, 2]
+def pyrIFj : Fin 6 → Fin 4 := ![1, 2, 3, 2, 3, 3]
+-- from GenAnt.lean
+/-- Outward face normals. -/
+noncomputable def antN : Fin 8 → R3 :=
+  ![!₂[(4 - 4 * √5), 0, (-4 - 4 * √5)], !₂[(-4 - 4 * √5), 0, 0], !₂[4, (6 + 2 * √5), (-2 - 2 * √5)], !₂[(-4), (6 + 2 * √5), (2 + 2 * √5)],
+    !₂[(-4), (-6 - 2 * √5), (2 + 2 * √5)], !₂[4, (-6 - 2 * √5), (-2 - 2 * √5)], !₂[(-4 + 4 * √5), 0, (4 + 4 * √5)], !₂[(4 + 4 * √5), 0, 0]]
+/-- Offsets. -/
+noncomputable def antB : Fin 8 → ℝ := ![(24 + 8 * √5), (24 + 8 * √5), (24 + 8 * √5), (24 + 8 * √5), (24 + 8 * √5), (24 + 8 * √5), (24 + 8 * √5), (24 + 8 * √5)]
+/-- The 12 edges: the two faces of each edge and its two corners. -/
+def antFi : Fin 12 → Fin 8 :=
+  ![0, 0, 0, 1, 1, 2, 2, 3, 4, 4, 5, 6]
+def antFj : Fin 12 → Fin 8 :=
+  ![1, 2, 5, 3, 4, 3, 7, 6, 5, 6, 7, 7]
+
+-- from Edges.lean
+
+/-- The solid `sol N B` has exactly the edges `k`, the edge `k` between the faces `fi k` and `fj k` (edge data with
+some corners), and its dihedral angle along edge `k` is `θ k`. -/
+def EdgeAngles {m e : ℕ} (N : Fin m → R3) (B : Fin m → ℝ) (fi fj : Fin e → Fin m) (θ : Fin e → ℝ) : Prop :=
+  (∃ (κ : Type) (p : κ → R3) (vk vl : Fin e → κ), IsEdgeData N B p fi fj vk vl) ∧
+    ∀ k, Real.pi - InnerProductGeometry.angle (N (fi k)) (N (fj k)) = θ k
+
+/-- **Table 1, the edges**: in each face pyramid (base face `0`) the base edges carry half the solid's dihedral angle
+and the side edges `360°/q`; the cube's pyramid has 4 of each, the tetrahedron's 3, the octahedron's 3, the
+dodecahedron's 5, the icosahedron's 3. -/
+theorem table1_edges :
+    EdgeAngles pyrCN pyrCB pyrCFi pyrCFj (fun k => if pyrCFi k = 0 then Real.pi / 4 else 2 * Real.pi / 3) ∧
+    EdgeAngles pyrTN pyrTB pyrTFi pyrTFj
+      (fun k => if pyrTFi k = 0 then Real.arccos (1 / 3) / 2 else 2 * Real.pi / 3) ∧
+    EdgeAngles pyrON pyrOB pyrOFi pyrOFj
+      (fun k => if pyrOFi k = 0 then (Real.pi - Real.arccos (1 / 3)) / 2 else Real.pi / 2) ∧
+    EdgeAngles pyrDN pyrDB pyrDFi pyrDFj
+      (fun k => if pyrDFi k = 0 then Real.arccos (-1 / √5) / 2 else 2 * Real.pi / 3) ∧
+    EdgeAngles pyrIN pyrIB pyrIFi pyrIFj
+      (fun k => if pyrIFi k = 0 then Real.arccos (-√5 / 3) / 2 else 2 * Real.pi / 5) ∧
+    ((List.finRange 8).filter (pyrCFi · = 0)).length = 4 ∧ ((List.finRange 6).filter (pyrTFi · = 0)).length = 3 ∧
+    ((List.finRange 6).filter (pyrOFi · = 0)).length = 3 ∧ ((List.finRange 10).filter (pyrDFi · = 0)).length = 5 ∧
+    ((List.finRange 6).filter (pyrIFi · = 0)).length = 3 := by
+  have cv : ∀ {m e : ℕ} {κ : Type} {N : Fin m → R3} {B : Fin m → ℝ} {p : κ → R3} {fi fj : Fin e → Fin m}
+      {vk vl : Fin e → κ}, DehnCanon.Library.IsEdgeData N B p fi fj vk vl → IsEdgeData N B p fi fj vk vl :=
+    fun h => ⟨h.bounded, h.corner_mem, h.corner_three, h.faces_ne, h.faces_inj, h.tight, h.other, h.cover⟩
+  have ce : ∀ {m e : ℕ} {N : Fin m → R3} {B : Fin m → ℝ} {fi fj : Fin e → Fin m} {θ : Fin e → ℝ},
+      FacePyr.EdgeAngles N B fi fj θ → EdgeAngles N B fi fj θ :=
+    fun ⟨⟨κ, p, vk, vl, h⟩, h2⟩ => ⟨⟨κ, p, vk, vl, cv h⟩, h2⟩
+  obtain ⟨a, b, c, d, e, f⟩ := FacePyr.table1_edges
+  exact ⟨ce a, ce b, ce c, ce d, ce e, f⟩
+
+/-- **Antonius's edges** (Corollary 3): `Antonius` is `(1/4) • sol antN antB`, whose 12 edges carry `π − θ_I/2`,
+`θ_I = arccos(−√5/3)`, on the two parallel faces `0` and `6` (the triangles of the antiprism) and `3π/5` (108°) on
+the zigzag edges between them: 6 triangle edges and 6 zigzag edges, and every face has 3 edges. -/
+theorem antonius_edges :
+    Antonius = (1 / 4 : ℝ) • sol antN antB ∧
+    EdgeAngles antN antB antFi antFj (fun k => if antFi k = 0 ∨ antFi k = 6 ∨ antFj k = 0 ∨ antFj k = 6 then
+      Real.pi - Real.arccos (-√5 / 3) / 2 else 3 * Real.pi / 5) ∧
+    ((List.finRange 12).filter (fun k => antFi k = 0 ∨ antFi k = 6 ∨ antFj k = 0 ∨ antFj k = 6)).length = 6 ∧
+    ((List.finRange 12).filter (fun k => ¬ (antFi k = 0 ∨ antFi k = 6 ∨ antFj k = 0 ∨ antFj k = 6))).length = 6 ∧
+    ∀ f : Fin 8, ((List.finRange 12).filter (fun k => antFi k = f ∨ antFj k = f)).length = 3 := by
+  have cv : ∀ {m e : ℕ} {κ : Type} {N : Fin m → R3} {B : Fin m → ℝ} {p : κ → R3} {fi fj : Fin e → Fin m}
+      {vk vl : Fin e → κ}, DehnCanon.Library.IsEdgeData N B p fi fj vk vl → IsEdgeData N B p fi fj vk vl :=
+    fun h => ⟨h.bounded, h.corner_mem, h.corner_three, h.faces_ne, h.faces_inj, h.tight, h.other, h.cover⟩
+  have ce : ∀ {m e : ℕ} {N : Fin m → R3} {B : Fin m → ℝ} {fi fj : Fin e → Fin m} {θ : Fin e → ℝ},
+      FacePyr.EdgeAngles N B fi fj θ → EdgeAngles N B fi fj θ :=
+    fun ⟨⟨κ, p, vk, vl, h⟩, h2⟩ => ⟨⟨κ, p, vk, vl, cv h⟩, h2⟩
+  obtain ⟨a, b, c⟩ := FacePyr.antonius_edges
+  exact ⟨a, ce b, c⟩
+
+-- from Fill.lean
+/-- Sign changes of coordinates. -/
+noncomputable def flipL (s : Fin 3 → Bool) : R3 ≃ₗᵢ[ℝ] R3 :=
+  LinearIsometryEquiv.piLpCongrRight 2 fun i =>
+    if s i then LinearIsometryEquiv.neg ℝ else LinearIsometryEquiv.refl ℝ ℝ
+/-- A permutation of coordinates. -/
+noncomputable def permL (e : Equiv.Perm (Fin 3)) : R3 ≃ₗᵢ[ℝ] R3 := LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ e
+
+-- from AdmiralCaps.lean
+/-- The cyclic permutation `(x, y, z) ↦ (z, x, y)`. -/
+noncomputable def cycL : R3 ≃ₗᵢ[ℝ] R3 := permL (finRotate 3)
+/-- The isometries taking the cap at `+z` to the caps at `−z, +x, −x, +y, −y`. -/
+noncomputable def capIso : Fin 6 → R3 ≃ₗᵢ[ℝ] R3 :=
+  ![LinearIsometryEquiv.refl ℝ R3, flipL ![false, false, true], cycL, cycL.trans (flipL ![true, false, false]),
+    cycL.trans cycL, (cycL.trans cycL).trans (flipL ![false, true, false])]
+
+open Mix057 in
+/-- **The icosahedron in the octahedron at the golden section** (Pacioli's position): each corner `v` of the icosahedron
+`PIco` lies on the edge `AB` of the octahedron `POcta` between two corners `A`, `B` that are neither equal nor opposite,
+with `φ² v = φ A + B` (so `v − A = (B − A)/φ²` and `v − B = (A − B)/φ`); the listed corners lie in the solids. -/
+theorem icosa_golden_section :
+    (∀ k : Fin 12, ∃ i j : Fin 6, i ≠ j ∧ POcta.sP i ≠ zvSmul (-1, 0) (POcta.sP j) ∧
+      zvSmul (1, 1) (PIco.sP k) = zvAdd (zvSmul (0, 1) (POcta.sP i)) (POcta.sP j)) ∧
+    (∀ k, toR3 (evV (PIco.sP k)) ∈ PIco.S) ∧ (∀ i, toR3 (evV (POcta.sP i)) ∈ POcta.S) := by
+  exact FacePyr.icosa_golden_section
+
+open Mix057 in
+/-- **Table 2: an icosahedron and six Admiral Caps make the regular octahedron** (DICTO's Admiral Caps; the
+icosahedron in the octahedron at the golden section, `icosa_golden_section`). The six Admiral Caps are the images
+`capIso k '' cap` of the Admiral Cap `cap` at the corner `(0, 0, φ²/2)` under the identity, the sign change of `z`, the
+cyclic permutation `cycL` (`(x, y, z) ↦ (z, x, y)`), it followed by the sign change of `x`, its square, and that followed
+by the sign change of `y`: the caps at the corners `+z, −z, +x, −x, +y, −y`. The octahedron `octaL` is the union of the
+icosahedron `icosa` and the six caps, with pairwise disjoint interiors, and its volume is the icosahedron's and six
+caps'. -/
+theorem admiral_caps :
+    octaL = icosa ∪ ⋃ k, capIso k '' cap ∧
+    (∀ k, Disjoint (interior icosa) (interior (capIso k '' cap))) ∧
+    Pairwise (fun k k' => Disjoint (interior (capIso k '' cap)) (interior (capIso k' '' cap))) ∧
+    (volume octaL).toReal = (volume icosa).toReal + 6 * (volume cap).toReal := by
+  exact FacePyr.admiral_caps
 
 end AristotlesPyramid
